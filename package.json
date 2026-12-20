@@ -10,8 +10,7 @@
     "typecheck": "tsc --noEmit",
     "assets:logo": "node scripts/process-logo.mjs",
     "assets:portfolio": "node scripts/process-portfolio.mjs",
-    "assets:og": "node scripts/generate-og.mjs",
-    "growth-city:frames": "node scripts/growth-city-frames.mjs"
+    "assets:og": "node scripts/generate-og.mjs"
   },
   "dependencies": {
     "gsap": "^3.15.0",

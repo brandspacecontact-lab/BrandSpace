@@ -82,6 +82,8 @@ export function Navbar() {
     };
   }, [open, lenis]);
 
+  // Light pages (the home hero photo, the enrollment flow) get dark type on a pale glass bar.
+  const light = !open && (pathname.startsWith("/enroll") || (pathname === "/" && !scrolled));
   const isActive = (href: string) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
 
   // Sliding pill: follows the hovered link and settles back on the current page.
@@ -114,24 +116,32 @@ export function Navbar() {
         className={cn(
           "fixed inset-x-0 top-0 z-50 transition-[transform,background-color,border-color] duration-500 ease-[var(--ease-out-expo)]",
           hidden && !open ? "-translate-y-full" : "translate-y-0",
-          scrolled && !open
-            ? "border-b border-paper/[0.07] bg-ink/85 backdrop-blur-xl backdrop-saturate-150"
-            : "border-b border-transparent bg-transparent",
+          light
+            ? cn("border-b", scrolled ? "border-ink/[0.08] bg-paper/80 backdrop-blur-xl backdrop-saturate-150" : "border-transparent bg-transparent")
+            : scrolled && !open
+              ? "border-b border-paper/[0.07] bg-ink/85 backdrop-blur-xl backdrop-saturate-150"
+              : "border-b border-transparent bg-transparent",
         )}
       >
         <div className="container-bs flex h-[var(--header-h)] items-center justify-between gap-3 sm:gap-6">
-          <Logo className="relative z-10" />
+          <Logo className="relative z-10" tone={light ? "dark" : "light"} />
 
           <nav aria-label="Primary" className="hidden lg:block">
             <ul
               ref={navListRef}
               onMouseLeave={pillToActive}
-              className="relative flex items-center gap-1 rounded-full border border-paper/[0.08] bg-ink/30 p-1 backdrop-blur-md"
+              className={cn(
+                "relative flex items-center gap-1 rounded-full border p-1 backdrop-blur-md",
+                light ? "border-ink/10 bg-white/50" : "border-paper/[0.08] bg-ink/30",
+              )}
             >
               <span
                 ref={pillRef}
                 aria-hidden
-                className="pointer-events-none absolute left-0 top-1 h-[calc(100%-0.5rem)] rounded-full bg-paper/[0.09] opacity-0 transition-[transform,width,opacity] duration-500 ease-[var(--ease-out-expo)]"
+                className={cn(
+                  "pointer-events-none absolute left-0 top-1 h-[calc(100%-0.5rem)] rounded-full opacity-0 transition-[transform,width,opacity] duration-500 ease-[var(--ease-out-expo)]",
+                  light ? "bg-ink/[0.07]" : "bg-paper/[0.09]",
+                )}
               />
               {navigation.map((item) => {
                 const active = isActive(item.href);
@@ -145,7 +155,9 @@ export function Navbar() {
                       onBlur={pillToActive}
                       className={cn(
                         "relative block rounded-full px-4 py-2 text-[0.82rem] font-medium transition-colors duration-300",
-                        active ? "text-paper" : "text-paper/60 hover:text-paper",
+                        light
+                          ? active ? "text-ink" : "text-ink/60 hover:text-ink"
+                          : active ? "text-paper" : "text-paper/60 hover:text-paper",
                       )}
                     >
                       {item.label}
@@ -184,20 +196,25 @@ export function Navbar() {
               aria-expanded={open}
               aria-controls="mobile-menu"
               aria-label={open ? "Close menu" : "Open menu"}
-              className="relative grid h-11 w-11 place-items-center rounded-full border border-paper/15 bg-ink/40 backdrop-blur-md transition-colors hover:border-paper/40 lg:hidden"
+              className={cn(
+                "relative grid h-11 w-11 place-items-center rounded-full border backdrop-blur-md transition-colors lg:hidden",
+                light ? "border-ink/20 bg-white/50 hover:border-ink/50" : "border-paper/15 bg-ink/40 hover:border-paper/40",
+              )}
             >
               <span className="sr-only">Menu</span>
               <span
                 aria-hidden
                 className={cn(
-                  "absolute h-px w-[18px] bg-paper transition-transform duration-500 ease-[var(--ease-out-expo)]",
+                  "absolute h-px w-[18px] transition-transform duration-500 ease-[var(--ease-out-expo)]",
+                  light ? "bg-ink" : "bg-paper",
                   open ? "rotate-45" : "-translate-y-[4px]",
                 )}
               />
               <span
                 aria-hidden
                 className={cn(
-                  "absolute h-px bg-paper transition-all duration-500 ease-[var(--ease-out-expo)]",
+                  "absolute h-px transition-all duration-500 ease-[var(--ease-out-expo)]",
+                  light ? "bg-ink" : "bg-paper",
                   open ? "w-[18px] -rotate-45" : "w-3 translate-x-[-3px] translate-y-[4px]",
                 )}
               />

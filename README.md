@@ -9,14 +9,15 @@ Built with **Next.js 16 (App Router, Turbopack) · TypeScript · Tailwind CSS v4
 
 | Route | What it is |
 | --- | --- |
-| `/` | Growth City cinematic hero → Services → Selected Work → Why BrandSpace → Results → Process → Client Feedback → CTA |
+| `/` | Light photographic hero → Services → Selected Work → Why BrandSpace → Results → Process → Client Feedback → CTA |
 | `/portfolio`, `/portfolio/[slug]` | Case-study portfolio (6 projects) with full case study pages |
 | `/about` | Story, vision, mission, philosophy, approach, difference, **Meet the Founding Team** |
 | `/blog`, `/blog/[slug]`, `/blog/category/[category]` | Markdown blog with categories, TOC, related articles, sharing |
 | `/contact` | Conversion-focused contact page with validated project-brief form |
+| `/enroll`, `/enroll/confirmed` | Post-pitch enrollment: quick questions → slot pick → ₹500 Dodo Payments checkout (unlisted, `noindex`) |
 | `/privacy-policy`, `/terms` | Legal templates (have them reviewed before launch) |
 
-All pages are statically generated except `POST /api/contact`.
+All pages are statically generated except `/enroll/confirmed`, `POST /api/contact`, `POST /api/enroll` and `POST /api/dodo/webhook`.
 
 ## Getting started
 
@@ -41,7 +42,8 @@ Presentation components never hard-code business content. Edit these files:
 | `src/data/team.ts` | Founders: roles, bios, portraits |
 | `src/data/approach.ts` | Why-BrandSpace pillars and the 6-step process |
 | `src/data/blog.ts` + `src/content/blog/*.md` | Blog index/metadata + article bodies (Markdown) |
-| `src/data/growthCity.ts` | Growth City scene copy and timing |
+| `src/data/enroll.ts` | Enrollment options, slot fee (₹500) and bookable slot days/times |
+| `src/lib/images.ts` | Hero and editorial photography (Unsplash) |
 
 ### ⚠️ Placeholder content to replace before launch
 
@@ -93,10 +95,24 @@ points visitors to WhatsApp and email, so enquiries are never silently lost.
 - **Set `NEXT_PUBLIC_SITE_URL`** (e.g. `https://www.yourdomain.com`) in production. On Vercel it
   falls back to the project's production domain automatically.
 
-## The Growth City hero
+## Enrollment & slot booking (`/enroll`)
 
-See **[docs/growth-city.md](docs/growth-city.md)**: how the scroll story works, the code-rendered
-city, and the exact Higgsfield prompts, credit budget and import script for cinematic footage.
+Share `https://<your-domain>/enroll` with prospects after a pitch. Flow: 4 short steps → pick a day/time →
+**Pay ₹500** on Dodo Payments' hosted checkout → `/enroll/confirmed`.
+
+Set these in the deployment environment (Dodo dashboard → Developer):
+
+| Variable | Purpose |
+| --- | --- |
+| `DODO_PAYMENTS_API_KEY` | Secret API key |
+| `DODO_PAYMENTS_ENVIRONMENT` | `test_mode` while testing, `live_mode` (default) in production |
+| `DODO_SLOT_PRODUCT_ID` | ID of a one-time product priced **₹500 (INR)** that you create in the Dodo dashboard |
+| `DODO_PAYMENTS_WEBHOOK_KEY` | Signing secret (`whsec_…`) of a webhook pointed at `/api/dodo/webhook`, subscribed to `payment.succeeded` |
+| `NEXT_PUBLIC_SITE_URL` | Production URL, used as the checkout return URL |
+| `RESEND_API_KEY` / `CONTACT_WEBHOOK_URL` | Same team-notification channel as the contact form: you get a lead alert when someone starts checkout and a "paid & booked" alert from the webhook |
+
+Slots are generated from `src/data/enroll.ts` (IST). There is no database, so two prospects *can* pick the same slot;
+the paid-booking alert tells you who booked what, and you resolve clashes on WhatsApp.
 
 ## Asset scripts
 
@@ -106,7 +122,6 @@ city, and the exact Higgsfield prompts, credit budget and import script for cine
 | `node scripts/process-portfolio.mjs` | Optimises portfolio screenshots from `assets/source/` |
 | `node scripts/generate-covers.mjs` | Renders blog cover art (1600×900 WebP) |
 | `node scripts/generate-og.mjs` | Renders the default social share image (needs Chromium) |
-| `node scripts/growth-city-frames.mjs` | Converts Higgsfield clips into Growth City frame sequences (needs ffmpeg) |
 
 ## Accessibility & motion
 

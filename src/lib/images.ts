@@ -52,3 +52,11 @@ export const editorialPhotos = {
     "40% 50%",
   ),
 } as const;
+
+/** Home hero: a bright, minimal white desk — pale enough to sit under dark type. */
+export const heroPhoto = unsplash(
+  "1498049794561-7780e7231661",
+  "A clean white desk with an open laptop, headphones, a phone and a smartwatch in soft daylight.",
+  { name: "Unsplash", href: "https://unsplash.com" },
+  "60% 60%",
+);
