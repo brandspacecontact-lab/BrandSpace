@@ -5,7 +5,7 @@ import { BOOKING_FEE_INR, designations, experienceOptions, industries, interestO
 import { enrollSchema } from "@/lib/enroll";
 import { whatsappUrl } from "@/lib/whatsapp";
 import { cn } from "@/lib/utils";
-import { ArrowRight } from "@/components/ui/Icons";
+import { ArrowRight, Check } from "@/components/ui/Icons";
 
 type Values = {
   name: string;
@@ -137,7 +137,7 @@ export function EnrollForm() {
   };
 
   const last = step === STEPS.length - 1;
-  const helpUrl = whatsappUrl("Hi BrandSpace, I need help booking my slot.");
+  const helpUrl = whatsappUrl("Hi BrandSpace, I’d like to reserve my slot but need a hand.");
 
   return (
     <div ref={topRef} className="scroll-mt-28">
@@ -169,7 +169,7 @@ export function EnrollForm() {
             </div>
             <div>
               <label htmlFor="brand" className={label}>Business / brand name</label>
-              <input id="brand" autoComplete="organization" value={values.brand} onChange={(e) => set("brand", e.target.value)} className={input} placeholder="e.g. Lotus Dental Care" />
+              <input id="brand" autoComplete="organization" value={values.brand} onChange={(e) => set("brand", e.target.value)} className={input} placeholder="Your business or brand name" />
               {err("brand")}
             </div>
             <fieldset>
@@ -188,7 +188,7 @@ export function EnrollForm() {
             </fieldset>
             <div>
               <label htmlFor="whatsapp" className={label}>WhatsApp number</label>
-              <input id="whatsapp" type="tel" inputMode="tel" autoComplete="tel" value={values.whatsapp} onChange={(e) => set("whatsapp", e.target.value)} className={input} placeholder="With country code, e.g. +91 98765 43210" />
+              <input id="whatsapp" type="tel" inputMode="tel" autoComplete="tel" value={values.whatsapp} onChange={(e) => set("whatsapp", e.target.value)} className={input} placeholder="Your WhatsApp number, with country code" />
               {err("whatsapp")}
             </div>
           </>
@@ -246,13 +246,23 @@ export function EnrollForm() {
               {err("interests")}
             </fieldset>
 
-            <div className="rounded-[12px] bg-ink/[0.04] p-4 text-[0.92rem] leading-relaxed text-ink/75">
-              <p>
-                <span className="font-semibold text-ink">Client onboarding booking</span> · {values.brand || "your business"}
+            <div className="rounded-[14px] border border-green-deep/20 bg-green/[0.08] p-5 text-[0.92rem] leading-relaxed text-ink/80">
+              <p className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+                <span className="font-semibold text-ink">Your growth slot{values.brand ? ` · ${values.brand}` : ""}</span>
+                <span className="font-display text-xl font-semibold text-ink">₹{BOOKING_FEE_INR}</span>
               </p>
-              <p className="mt-1">
-                You’ll pay the ₹{BOOKING_FEE_INR} booking amount on the next screen via Dodo Payments. Once it’s paid, your slot is reserved and our team starts your onboarding.
-              </p>
+              <ul className="mt-3 space-y-2">
+                {[
+                  "Locks in your slot with the BrandSpace team",
+                  "Our team messages you on WhatsApp right after you pay",
+                  "Secure checkout by Dodo Payments — UPI and cards accepted",
+                ].map((t) => (
+                  <li key={t} className="flex gap-2.5">
+                    <Check size={18} className="mt-0.5 shrink-0 text-green-deep" />
+                    <span>{t}</span>
+                  </li>
+                ))}
+              </ul>
             </div>
           </>
         )}
@@ -261,23 +271,23 @@ export function EnrollForm() {
           <div role="alert" className="rounded-[10px] border border-[#b3261e]/30 bg-[#b3261e]/[0.06] p-4 text-[0.92rem] text-[#8c1d18]">
             {message}{" "}
             <a href={helpUrl} target="_blank" rel="noopener noreferrer" className="underline">
-              Book on WhatsApp instead
+              Reserve on WhatsApp instead
             </a>
           </div>
         )}
 
-        <div className="flex items-center gap-3 pt-1">
+        <div className="flex flex-col-reverse gap-3 pt-1 sm:flex-row sm:items-center">
           {step > 0 && (
-            <button type="button" onClick={() => go(step - 1)} disabled={submitting} className="h-14 rounded-full border border-ink/20 px-6 text-[0.82rem] font-semibold uppercase tracking-[0.14em] text-ink transition-colors hover:border-ink/60 disabled:opacity-50">
+            <button type="button" onClick={() => go(step - 1)} disabled={submitting} className="h-14 w-full rounded-full border border-ink/20 px-6 sm:w-auto text-[0.82rem] font-semibold uppercase tracking-[0.14em] text-ink transition-colors hover:border-ink/60 disabled:opacity-50">
               Back
             </button>
           )}
           <button
             type="submit"
             disabled={submitting}
-            className="group inline-flex h-14 flex-1 items-center justify-between whitespace-nowrap rounded-full bg-ink pl-5 pr-2 text-[0.78rem] sm:pl-7 sm:text-[0.82rem] font-semibold uppercase tracking-[0.14em] text-paper transition-colors hover:bg-ink-3 disabled:opacity-60 sm:flex-none sm:min-w-72"
+            className="group inline-flex h-14 w-full items-center justify-between whitespace-nowrap rounded-full bg-ink pl-5 pr-2 text-[0.78rem] sm:pl-7 sm:text-[0.82rem] font-semibold uppercase tracking-[0.14em] text-paper transition-colors hover:bg-ink-3 disabled:opacity-60 sm:w-auto sm:min-w-72"
           >
-            {submitting ? "Opening payment…" : last ? `Pay ₹${BOOKING_FEE_INR} & book` : "Continue"}
+            {submitting ? "Opening secure payment…" : last ? `Reserve my slot · ₹${BOOKING_FEE_INR}` : "Continue"}
             <span className="ml-5 grid h-10 w-10 place-items-center rounded-full bg-green text-ink">
               <ArrowRight size={17} />
             </span>

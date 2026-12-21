@@ -3,7 +3,7 @@
  * the checkout all read from this file.
  */
 
-/** Onboarding booking amount in INR, collected after the first pitch. Must match the price of the Dodo product (see README). */
+/** Slot booking amount in INR, collected after the first pitch. Must match the price of the Dodo product (see README). */
 export const BOOKING_FEE_INR = 500;
 
 export const designations = ["Founder", "Owner", "Marketing Manager", "Other"] as const;

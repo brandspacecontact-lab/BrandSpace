@@ -10,7 +10,7 @@ import { notifyTeam } from "@/lib/notify";
  * Book Slot endpoint: validates the answers, tells the team about the lead,
  * then creates a Dodo hosted-checkout session for the ₹500 slot fee and
  * returns its URL. The booking is only confirmed by the payment webhook;
- * onboarding then continues with the team.
+ * the team then follows up on WhatsApp.
  */
 
 const WINDOW_MS = 10 * 60 * 1000;

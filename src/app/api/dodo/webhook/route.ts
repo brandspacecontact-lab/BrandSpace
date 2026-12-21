@@ -32,7 +32,7 @@ export async function POST(request: Request) {
     const m = event.data.metadata;
     try {
       await notifyTeam(`Slot booked & paid — ${m.brand ?? "new lead"}`, [
-        ["Status", `Paid ₹${BOOKING_FEE_INR} booking amount — start onboarding`],
+        ["Status", `Paid ₹${BOOKING_FEE_INR} — slot reserved, follow up on WhatsApp`],
         ["Payment ID", event.data.payment_id ?? "—"],
         ["Name", m.name ?? "—"],
         ["Business / Brand", m.brand ?? "—"],

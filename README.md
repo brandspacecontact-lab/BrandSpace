@@ -14,7 +14,7 @@ Built with **Next.js 16 (App Router, Turbopack) · TypeScript · Tailwind CSS v4
 | `/about` | Story, vision, mission, philosophy, approach, difference, **Meet the Founding Team** |
 | `/blog`, `/blog/[slug]`, `/blog/category/[category]` | Markdown blog with categories, TOC, related articles, sharing |
 | `/contact` | Conversion-focused contact page with validated project-brief form |
-| `/book-slot`, `/book-slot/confirmed` | Book Slot: client onboarding booking after the first pitch: 3 quick steps → ₹500 booking amount on Dodo Payments. Linked from the navbar, hero, CTAs, footer and a floating button on every page. Old `/enroll` links redirect here. |
+| `/book-slot`, `/book-slot/confirmed` | Book Slot: slot booking after the first pitch: 3 quick steps → ₹500 booking amount on Dodo Payments. Linked from the navbar, hero, CTAs, footer and a floating button on every page. Old `/enroll` links redirect here. |
 | `/privacy-policy`, `/terms` | Legal templates (have them reviewed before launch) |
 
 All pages are statically generated except `/book-slot/confirmed`, `POST /api/contact`, `POST /api/book-slot` and `POST /api/dodo/webhook`.
@@ -98,7 +98,7 @@ points visitors to WhatsApp and email, so enquiries are never silently lost.
 ## Book Slot (`/book-slot`)
 
 Every page has a **Book Slot** button. Flow: 3 short steps → **Pay ₹500** on Dodo Payments' hosted checkout →
-`/book-slot/confirmed`. This is the client onboarding booking amount collected after the first pitch; when the "paid" alert arrives, start onboarding.
+`/book-slot/confirmed`. This is the booking amount collected after the first pitch; when the "paid" alert arrives, follow up with the customer on WhatsApp.
 
 Set these in the deployment environment (Dodo dashboard → Developer):
 

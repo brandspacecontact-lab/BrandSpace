@@ -45,7 +45,7 @@ export default async function ConfirmedPage({ searchParams }: Props) {
 
   const help = whatsappUrl(
     state === "paid"
-      ? `Hi BrandSpace, I just paid the booking amount${brand ? ` for ${brand}` : ""}. What are the next onboarding steps?`
+      ? `Hi BrandSpace, I just reserved my slot${brand ? ` for ${brand}` : ""}. What are the next steps?`
       : "Hi BrandSpace, I need help with my slot booking.",
   );
 
@@ -62,16 +62,16 @@ export default async function ConfirmedPage({ searchParams }: Props) {
         </span>
 
         <h1 className="font-display-tight mt-8 text-[clamp(2rem,5vw,3.2rem)] font-semibold">
-          {state === "paid" ? "You’re booked in." : state === "failed" ? "Payment didn’t go through." : "We’re confirming your payment."}
+          {state === "paid" ? "You’re in. Your slot is reserved." : state === "failed" ? "Payment didn’t go through." : "We’re confirming your payment."}
         </h1>
         <p className="mt-4 leading-relaxed text-ink/65">
           {state === "paid" && (
             <>
-              Your booking amount is received and your slot as a BrandSpace client is reserved. Our team will reach out shortly with the next onboarding steps.
+              Your payment is received and your slot with BrandSpace is reserved. Our team will message you on WhatsApp shortly with the next steps.
             </>
           )}
           {state === "failed" && "No money has been taken for this attempt. You can try booking again, or message us and we’ll sort it out."}
-          {state === "pending" && "This usually takes a few seconds. If you’ve already paid, you’re all set — our team will reach out with the next onboarding steps."}
+          {state === "pending" && "This usually takes a few seconds. If you’ve already paid, you’re all set — our team will message you on WhatsApp with the next steps."}
         </p>
 
         <div className="mt-10 flex flex-col items-center gap-4">
