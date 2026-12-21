@@ -14,7 +14,7 @@ Built with **Next.js 16 (App Router, Turbopack) · TypeScript · Tailwind CSS v4
 | `/about` | Story, vision, mission, philosophy, approach, difference, **Meet the Founding Team** |
 | `/blog`, `/blog/[slug]`, `/blog/category/[category]` | Markdown blog with categories, TOC, related articles, sharing |
 | `/contact` | Conversion-focused contact page with validated project-brief form |
-| `/book-slot`, `/book-slot/confirmed` | Book Slot: 3 quick steps → ₹500 Dodo Payments checkout → call time agreed on WhatsApp. Linked from the navbar, hero, CTAs, footer and a floating button on every page. Old `/enroll` links redirect here. |
+| `/book-slot`, `/book-slot/confirmed` | Book Slot: client onboarding booking after the first pitch: 3 quick steps → ₹500 booking amount on Dodo Payments. Linked from the navbar, hero, CTAs, footer and a floating button on every page. Old `/enroll` links redirect here. |
 | `/privacy-policy`, `/terms` | Legal templates (have them reviewed before launch) |
 
 All pages are statically generated except `/book-slot/confirmed`, `POST /api/contact`, `POST /api/book-slot` and `POST /api/dodo/webhook`.
@@ -42,7 +42,7 @@ Presentation components never hard-code business content. Edit these files:
 | `src/data/team.ts` | Founders: roles, bios, portraits |
 | `src/data/approach.ts` | Why-BrandSpace pillars and the 6-step process |
 | `src/data/blog.ts` + `src/content/blog/*.md` | Blog index/metadata + article bodies (Markdown) |
-| `src/data/enroll.ts` | Book Slot form options, slot fee (₹500) and call length |
+| `src/data/enroll.ts` | Book Slot form options, booking amount (₹500) |
 | `src/lib/images.ts` | Hero and editorial photography (Unsplash) |
 
 ### ⚠️ Placeholder content to replace before launch
@@ -98,7 +98,7 @@ points visitors to WhatsApp and email, so enquiries are never silently lost.
 ## Book Slot (`/book-slot`)
 
 Every page has a **Book Slot** button. Flow: 3 short steps → **Pay ₹500** on Dodo Payments' hosted checkout →
-`/book-slot/confirmed`. There is no date/time picker: after the payment alert arrives, message the customer on WhatsApp to fix the call time.
+`/book-slot/confirmed`. This is the client onboarding booking amount collected after the first pitch; when the "paid" alert arrives, start onboarding.
 
 Set these in the deployment environment (Dodo dashboard → Developer):
 

@@ -4,8 +4,8 @@ import { EnrollForm } from "@/components/enroll/EnrollForm";
 
 // Linked from every page (navbar + floating "Book Slot" button), so it's indexable.
 export const metadata: Metadata = {
-  title: "Book a Slot — Strategy Call",
-  description: "Answer a few quick questions and book your BrandSpace strategy call.",
+  title: "Book Your Slot — Client Onboarding",
+  description: "Answer a few quick questions and pay the booking amount to reserve your slot as a BrandSpace client.",
   alternates: { canonical: "/book-slot" },
 };
 
@@ -20,16 +20,16 @@ export default function BookSlotPage() {
             Book a slot with BrandSpace
           </p>
           <h1 className="font-display-tight mt-5 text-[clamp(2.4rem,6vw,4.2rem)] font-semibold">
-            Let’s book your <span className="font-serif font-normal italic text-green-deep">growth call.</span>
+            Book your slot as a <span className="font-serif font-normal italic text-green-deep">BrandSpace client.</span>
           </h1>
           <p className="mt-5 max-w-lg text-lg leading-relaxed text-ink/65">
-            Three quick steps, about a minute. A ₹{BOOKING_FEE_INR} slot fee reserves your call — then we fix a time with you on WhatsApp.
+            Three quick steps, about a minute. The ₹{BOOKING_FEE_INR} booking amount reserves your slot and starts your onboarding with our team.
           </p>
 
           <div className="mt-10 rounded-[18px] border border-ink/10 bg-white/70 p-5 shadow-[0_30px_80px_-40px_rgba(13,42,23,0.35)] backdrop-blur sm:p-9">
             <EnrollForm />
           </div>
-          <p className="mt-6 text-center text-sm text-ink/55">Payments are processed securely by Dodo Payments. Your details are used only to prepare for our call.</p>
+          <p className="mt-6 text-center text-sm text-ink/55">Payments are processed securely by Dodo Payments. Your details are used only to onboard you as a client.</p>
         </div>
       </div>
     </section>

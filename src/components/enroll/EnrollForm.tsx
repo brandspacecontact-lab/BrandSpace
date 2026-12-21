@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { BOOKING_FEE_INR, callMinutes, designations, experienceOptions, industries, interestOptions } from "@/data/enroll";
+import { BOOKING_FEE_INR, designations, experienceOptions, industries, interestOptions } from "@/data/enroll";
 import { enrollSchema } from "@/lib/enroll";
 import { whatsappUrl } from "@/lib/whatsapp";
 import { cn } from "@/lib/utils";
@@ -137,7 +137,7 @@ export function EnrollForm() {
   };
 
   const last = step === STEPS.length - 1;
-  const helpUrl = whatsappUrl("Hi BrandSpace, I need help booking my strategy slot.");
+  const helpUrl = whatsappUrl("Hi BrandSpace, I need help booking my slot.");
 
   return (
     <div ref={topRef} className="scroll-mt-28">
@@ -248,10 +248,10 @@ export function EnrollForm() {
 
             <div className="rounded-[12px] bg-ink/[0.04] p-4 text-[0.92rem] leading-relaxed text-ink/75">
               <p>
-                <span className="font-semibold text-ink">{callMinutes}-minute strategy call</span> · {values.brand || "your business"}
+                <span className="font-semibold text-ink">Client onboarding booking</span> · {values.brand || "your business"}
               </p>
               <p className="mt-1">
-                You’ll pay ₹{BOOKING_FEE_INR} on the next screen via Dodo Payments. Once it’s paid, we’ll message you on WhatsApp to fix a call time that suits you.
+                You’ll pay the ₹{BOOKING_FEE_INR} booking amount on the next screen via Dodo Payments. Once it’s paid, your slot is reserved and our team starts your onboarding.
               </p>
             </div>
           </>

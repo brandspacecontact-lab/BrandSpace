@@ -3,7 +3,7 @@
  * the checkout all read from this file.
  */
 
-/** Slot booking fee in INR. Must match the price of the Dodo product (see README). */
+/** Onboarding booking amount in INR, collected after the first pitch. Must match the price of the Dodo product (see README). */
 export const BOOKING_FEE_INR = 500;
 
 export const designations = ["Founder", "Owner", "Marketing Manager", "Other"] as const;
@@ -30,6 +30,3 @@ export const interestOptions = [
   "AI Automation",
   "Complete Digital Growth Solutions",
 ] as const;
-
-/** Length of the strategy call, for the form and confirmation copy. The time itself is agreed on WhatsApp after payment. */
-export const callMinutes = 30;

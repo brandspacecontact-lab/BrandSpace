@@ -45,8 +45,8 @@ export default async function ConfirmedPage({ searchParams }: Props) {
 
   const help = whatsappUrl(
     state === "paid"
-      ? `Hi BrandSpace, I just booked a strategy slot${brand ? ` for ${brand}` : ""}. When can we have the call?`
-      : "Hi BrandSpace, I need help with my strategy slot booking.",
+      ? `Hi BrandSpace, I just paid the booking amount${brand ? ` for ${brand}` : ""}. What are the next onboarding steps?`
+      : "Hi BrandSpace, I need help with my slot booking.",
   );
 
   return (
@@ -67,11 +67,11 @@ export default async function ConfirmedPage({ searchParams }: Props) {
         <p className="mt-4 leading-relaxed text-ink/65">
           {state === "paid" && (
             <>
-              Your strategy slot is paid for. We’ll message you on WhatsApp shortly to fix a call time that suits you, with a few things to have ready.
+              Your booking amount is received and your slot as a BrandSpace client is reserved. Our team will reach out shortly with the next onboarding steps.
             </>
           )}
           {state === "failed" && "No money has been taken for this attempt. You can try booking again, or message us and we’ll sort it out."}
-          {state === "pending" && "This usually takes a few seconds. If you’ve already paid, you’re all set — we’ll message you on WhatsApp to fix your call time."}
+          {state === "pending" && "This usually takes a few seconds. If you’ve already paid, you’re all set — our team will reach out with the next onboarding steps."}
         </p>
 
         <div className="mt-10 flex flex-col items-center gap-4">
