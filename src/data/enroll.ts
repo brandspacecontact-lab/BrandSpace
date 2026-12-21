@@ -3,8 +3,14 @@
  * the checkout all read from this file.
  */
 
-/** Slot booking amount in INR, collected after the first pitch. Must match the price of the Dodo product (see README). */
-export const BOOKING_FEE_INR = 500;
+/**
+ * Slot booking amount in INR, shown on the site. The amount actually charged is
+ * the price of the Dodo product (DODO_SLOT_PRODUCT_ID), so keep the two equal.
+ * Override with NEXT_PUBLIC_BOOKING_FEE_INR (e.g. a low amount for a live test),
+ * then redeploy. Dodo's minimum for a one-time INR payment is about $0.50 (~₹45).
+ */
+const feeOverride = Number(process.env.NEXT_PUBLIC_BOOKING_FEE_INR);
+export const BOOKING_FEE_INR = Number.isFinite(feeOverride) && feeOverride > 0 ? feeOverride : 45;
 
 export const designations = ["Founder", "Owner", "Marketing Manager", "Other"] as const;
 

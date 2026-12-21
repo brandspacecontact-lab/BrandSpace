@@ -106,7 +106,8 @@ Set these in the deployment environment (Dodo dashboard → Developer):
 | --- | --- |
 | `DODO_PAYMENTS_API_KEY` | Secret API key |
 | `DODO_PAYMENTS_ENVIRONMENT` | `test_mode` while testing, `live_mode` (default) in production |
-| `DODO_SLOT_PRODUCT_ID` | ID of a one-time product priced **₹500 (INR)** that you create in the Dodo dashboard |
+| `DODO_SLOT_PRODUCT_ID` | ID of a one-time product priced in **INR** at the same amount as `NEXT_PUBLIC_BOOKING_FEE_INR` (₹45 while testing, ₹500 for launch) that you create in the Dodo dashboard |
+| `NEXT_PUBLIC_BOOKING_FEE_INR` | Optional. Amount shown on the site (default 45, the test amount — set 500 for launch). Must equal the Dodo product price. Dodo's minimum one-time INR charge is about $0.50 (~₹45) |
 | `DODO_PAYMENTS_WEBHOOK_KEY` | Signing secret (`whsec_…`) of a webhook pointed at `/api/dodo/webhook`, subscribed to `payment.succeeded` |
 | `NEXT_PUBLIC_SITE_URL` | Production URL, used as the checkout return URL |
 | `RESEND_API_KEY` / `CONTACT_WEBHOOK_URL` | Same team-notification channel as the contact form: you get a lead alert when someone starts checkout and a "paid & booked" alert from the webhook |
