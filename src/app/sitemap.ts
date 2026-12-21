@@ -27,5 +27,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: url("/book-slot"), lastModified: now, changeFrequency: "monthly", priority: 0.8 },
     { url: url("/privacy-policy"), changeFrequency: "yearly", priority: 0.2 },
     { url: url("/terms"), changeFrequency: "yearly", priority: 0.2 },
+    { url: url("/refund-policy"), changeFrequency: "yearly", priority: 0.2 },
   ];
 }

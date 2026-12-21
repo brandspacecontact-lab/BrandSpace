@@ -76,6 +76,7 @@ export const BOOK_SLOT_HREF = "/book-slot";
 export const legalLinks = [
   { label: "Privacy Policy", href: "/privacy-policy" },
   { label: "Terms", href: "/terms" },
+  { label: "Refund Policy", href: "/refund-policy" },
 ] as const;
 
 export type ContentStatus = "placeholder" | "verified";

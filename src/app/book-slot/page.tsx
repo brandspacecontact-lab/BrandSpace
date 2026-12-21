@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { BOOKING_FEE_INR } from "@/data/enroll";
 import { EnrollForm } from "@/components/enroll/EnrollForm";
 import { Check } from "@/components/ui/Icons";
@@ -39,7 +40,9 @@ export default function BookSlotPage() {
           <div className="mt-8 rounded-[18px] border border-ink/10 bg-white/70 p-5 shadow-[0_30px_80px_-40px_rgba(13,42,23,0.35)] backdrop-blur sm:p-9">
             <EnrollForm />
           </div>
-          <p className="mt-6 text-center text-sm text-ink/55">Payments are processed securely by Dodo Payments — BrandSpace never sees your card or UPI details. Your answers are used only to prepare for your project.</p>
+          <p className="mt-6 text-center text-sm text-ink/55">Payments are processed securely by Dodo Payments — BrandSpace never sees your card or UPI details. Your answers are used only to prepare for your project. See our{" "}
+            <Link href="/refund-policy" className="underline underline-offset-2 hover:text-ink">Refund Policy</Link>.
+          </p>
         </div>
       </div>
     </section>

@@ -15,7 +15,7 @@ Built with **Next.js 16 (App Router, Turbopack) · TypeScript · Tailwind CSS v4
 | `/blog`, `/blog/[slug]`, `/blog/category/[category]` | Markdown blog with categories, TOC, related articles, sharing |
 | `/contact` | Conversion-focused contact page with validated project-brief form |
 | `/book-slot`, `/book-slot/confirmed` | Book Slot: slot booking after the first pitch: 3 quick steps → ₹500 booking amount on Dodo Payments. Linked from the navbar, hero, CTAs, footer and a floating button on every page. Old `/enroll` links redirect here. |
-| `/privacy-policy`, `/terms` | Legal templates (have them reviewed before launch) |
+| `/privacy-policy`, `/terms`, `/refund-policy` | Legal templates (have them reviewed before launch). Dodo Payments requires the refund policy for website verification |
 
 All pages are statically generated except `/book-slot/confirmed`, `POST /api/contact`, `POST /api/book-slot` and `POST /api/dodo/webhook`.
 
