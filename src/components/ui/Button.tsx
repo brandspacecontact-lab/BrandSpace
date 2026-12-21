@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { cn } from "@/lib/utils";
 import { whatsappUrl } from "@/lib/whatsapp";
-import { ArrowRight, ArrowUpRight, WhatsApp } from "./Icons";
+import { ArrowRight, ArrowUpRight, Calendar, WhatsApp } from "./Icons";
+import { BOOK_SLOT_HREF } from "@/data/site";
 import { Magnetic } from "@/components/motion/Magnetic";
 
 type Variant = "primary" | "light" | "outline" | "outline-dark" | "dark";
@@ -42,12 +43,12 @@ type CommonProps = {
   variant?: Variant;
   size?: Size;
   className?: string;
-  icon?: "arrow" | "external" | "whatsapp";
+  icon?: "arrow" | "external" | "whatsapp" | "calendar";
   magnetic?: boolean;
 };
 
 function Inner({ children, variant = "primary", icon = "arrow" }: CommonProps) {
-  const Icon = icon === "whatsapp" ? WhatsApp : icon === "external" ? ArrowUpRight : ArrowRight;
+  const Icon = icon === "whatsapp" ? WhatsApp : icon === "calendar" ? Calendar : icon === "external" ? ArrowUpRight : ArrowRight;
   const handOff = "transition-[translate] duration-500 ease-[var(--ease-out-expo)]";
   return (
     <>
@@ -122,6 +123,18 @@ export function WhatsAppButton({
     </a>
   );
   return magnetic ? <Magnetic>{el}</Magnetic> : el;
+}
+
+/** Opens the slot-booking flow (/book-slot). */
+export function BookSlotButton({
+  children = "Book Slot",
+  ...props
+}: Omit<CommonProps, "icon" | "children"> & { children?: React.ReactNode }) {
+  return (
+    <ButtonLink href={BOOK_SLOT_HREF} icon="calendar" {...props}>
+      {children}
+    </ButtonLink>
+  );
 }
 
 /** Understated underlined text link with arrow. */

@@ -1,4 +1,4 @@
-When someone nearby searches for “dentist near me”, “best café in Civil Lines” or “car service Prayagraj”, Google usually answers before they ever reach a website. The map pack — those three businesses with stars, photos and a call button — is where a huge share of local decisions are made.
+When someone nearby searches for “dentist near me”, “best café downtown” or “car service near me”, Google usually answers before they ever reach a website. The map pack — those three businesses with stars, photos and a call button — is where a huge share of local decisions are made.
 
 That space is controlled almost entirely by your **Google Business Profile**. It’s free, it’s powerful, and for most small businesses it is badly under-used. This is the checklist we work through for every local client at BrandSpace.
 
@@ -6,7 +6,7 @@ That space is controlled almost entirely by your **Google Business Profile**. It
 
 Google trusts profiles that are complete, consistent and accurate. Start here before anything else.
 
-- **Business name:** use your real-world name, exactly as it appears on your signage. Adding keywords (“Best Dental Clinic Prayagraj”) can get a profile suspended.
+- **Business name:** use your real-world name, exactly as it appears on your signage. Adding keywords (“Best Dental Clinic in Town”) can get a profile suspended.
 - **Primary category:** this is the single most important ranking factor you control. Choose the most specific category that describes your core business — “Cosmetic dentist” rather than just “Dentist” if that’s what you mainly do.
 - **Secondary categories:** add the other services you genuinely offer, but don’t pad the list.
 - **Address and service area:** make sure the map pin sits on your actual entrance. If you visit customers, set a realistic service area.

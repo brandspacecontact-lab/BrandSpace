@@ -1,6 +1,6 @@
 # BrandSpace — Future of Business Growth
 
-The website for **BrandSpace**, a digital growth agency in Prayagraj offering Web Development + SEO,
+The website for **BrandSpace**, a digital growth agency working with businesses worldwide, offering Web Development + SEO,
 Social Media Management, Meta Ads, Google Business Profile Optimization and Digital Branding.
 
 Built with **Next.js 16 (App Router, Turbopack) · TypeScript · Tailwind CSS v4 · GSAP · Lenis**.
@@ -14,10 +14,10 @@ Built with **Next.js 16 (App Router, Turbopack) · TypeScript · Tailwind CSS v4
 | `/about` | Story, vision, mission, philosophy, approach, difference, **Meet the Founding Team** |
 | `/blog`, `/blog/[slug]`, `/blog/category/[category]` | Markdown blog with categories, TOC, related articles, sharing |
 | `/contact` | Conversion-focused contact page with validated project-brief form |
-| `/enroll`, `/enroll/confirmed` | Post-pitch enrollment: quick questions → slot pick → ₹500 Dodo Payments checkout (unlisted, `noindex`) |
+| `/book-slot`, `/book-slot/confirmed` | Book Slot: 3 quick steps → ₹500 Dodo Payments checkout → call time agreed on WhatsApp. Linked from the navbar, hero, CTAs, footer and a floating button on every page. Old `/enroll` links redirect here. |
 | `/privacy-policy`, `/terms` | Legal templates (have them reviewed before launch) |
 
-All pages are statically generated except `/enroll/confirmed`, `POST /api/contact`, `POST /api/enroll` and `POST /api/dodo/webhook`.
+All pages are statically generated except `/book-slot/confirmed`, `POST /api/contact`, `POST /api/book-slot` and `POST /api/dodo/webhook`.
 
 ## Getting started
 
@@ -42,7 +42,7 @@ Presentation components never hard-code business content. Edit these files:
 | `src/data/team.ts` | Founders: roles, bios, portraits |
 | `src/data/approach.ts` | Why-BrandSpace pillars and the 6-step process |
 | `src/data/blog.ts` + `src/content/blog/*.md` | Blog index/metadata + article bodies (Markdown) |
-| `src/data/enroll.ts` | Enrollment options, slot fee (₹500) and bookable slot days/times |
+| `src/data/enroll.ts` | Book Slot form options, slot fee (₹500) and call length |
 | `src/lib/images.ts` | Hero and editorial photography (Unsplash) |
 
 ### ⚠️ Placeholder content to replace before launch
@@ -95,10 +95,10 @@ points visitors to WhatsApp and email, so enquiries are never silently lost.
 - **Set `NEXT_PUBLIC_SITE_URL`** (e.g. `https://www.yourdomain.com`) in production. On Vercel it
   falls back to the project's production domain automatically.
 
-## Enrollment & slot booking (`/enroll`)
+## Book Slot (`/book-slot`)
 
-Share `https://<your-domain>/enroll` with prospects after a pitch. Flow: 4 short steps → pick a day/time →
-**Pay ₹500** on Dodo Payments' hosted checkout → `/enroll/confirmed`.
+Every page has a **Book Slot** button. Flow: 3 short steps → **Pay ₹500** on Dodo Payments' hosted checkout →
+`/book-slot/confirmed`. There is no date/time picker: after the payment alert arrives, message the customer on WhatsApp to fix the call time.
 
 Set these in the deployment environment (Dodo dashboard → Developer):
 
@@ -110,9 +110,6 @@ Set these in the deployment environment (Dodo dashboard → Developer):
 | `DODO_PAYMENTS_WEBHOOK_KEY` | Signing secret (`whsec_…`) of a webhook pointed at `/api/dodo/webhook`, subscribed to `payment.succeeded` |
 | `NEXT_PUBLIC_SITE_URL` | Production URL, used as the checkout return URL |
 | `RESEND_API_KEY` / `CONTACT_WEBHOOK_URL` | Same team-notification channel as the contact form: you get a lead alert when someone starts checkout and a "paid & booked" alert from the webhook |
-
-Slots are generated from `src/data/enroll.ts` (IST). There is no database, so two prospects *can* pick the same slot;
-the paid-booking alert tells you who booked what, and you resolve clashes on WhatsApp.
 
 ## Asset scripts
 

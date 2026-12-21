@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { describeSlot } from "@/lib/enroll";
 import { dodoConfigured, getPayment } from "@/lib/dodo";
 import { whatsappUrl } from "@/lib/whatsapp";
 import { ArrowRight, WhatsApp } from "@/components/ui/Icons";
@@ -26,7 +25,6 @@ export default async function ConfirmedPage({ searchParams }: Props) {
   const dev = first(q.dev) === "1" && process.env.NODE_ENV !== "production";
 
   let state: "paid" | "pending" | "failed" = "pending";
-  let slot: string | undefined;
   let brand: string | undefined;
 
   if (dev) {
@@ -34,7 +32,6 @@ export default async function ConfirmedPage({ searchParams }: Props) {
   } else if (paymentId && dodoConfigured()) {
     try {
       const payment = await getPayment(paymentId);
-      slot = payment.metadata?.slot;
       brand = payment.metadata?.brand;
       if (payment.metadata?.source === "brandspace-enroll") {
         state = payment.status === "succeeded" ? "paid" : payment.status === "failed" || payment.status === "cancelled" ? "failed" : "pending";
@@ -48,7 +45,7 @@ export default async function ConfirmedPage({ searchParams }: Props) {
 
   const help = whatsappUrl(
     state === "paid"
-      ? `Hi BrandSpace, I just booked a strategy slot${slot ? ` for ${describeSlot(slot)}` : ""}${brand ? ` (${brand})` : ""}.`
+      ? `Hi BrandSpace, I just booked a strategy slot${brand ? ` for ${brand}` : ""}. When can we have the call?`
       : "Hi BrandSpace, I need help with my strategy slot booking.",
   );
 
@@ -70,12 +67,11 @@ export default async function ConfirmedPage({ searchParams }: Props) {
         <p className="mt-4 leading-relaxed text-ink/65">
           {state === "paid" && (
             <>
-              {slot ? <>Your strategy call is on <span className="font-medium text-ink">{describeSlot(slot)}</span>. </> : null}
-              We’ll message you on WhatsApp shortly with the meeting details and a few things to have ready.
+              Your strategy slot is paid for. We’ll message you on WhatsApp shortly to fix a call time that suits you, with a few things to have ready.
             </>
           )}
           {state === "failed" && "No money has been taken for this attempt. You can try booking again, or message us and we’ll sort it out."}
-          {state === "pending" && "This usually takes a few seconds. If you’ve already paid, you’re all set — we’ll message you on WhatsApp to confirm your slot."}
+          {state === "pending" && "This usually takes a few seconds. If you’ve already paid, you’re all set — we’ll message you on WhatsApp to fix your call time."}
         </p>
 
         <div className="mt-10 flex flex-col items-center gap-4">
@@ -91,7 +87,7 @@ export default async function ConfirmedPage({ searchParams }: Props) {
             </span>
           </a>
           {state === "failed" ? (
-            <Link href="/enroll" className="inline-flex items-center gap-2 text-sm font-medium text-ink/70 underline-offset-4 hover:text-ink hover:underline">
+            <Link href="/book-slot" className="inline-flex items-center gap-2 text-sm font-medium text-ink/70 underline-offset-4 hover:text-ink hover:underline">
               Try booking again <ArrowRight size={14} />
             </Link>
           ) : (

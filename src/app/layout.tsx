@@ -7,6 +7,7 @@ import { JsonLd } from "@/components/seo/JsonLd";
 import { SmoothScroll } from "@/components/motion/SmoothScroll";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
+import { BookSlotDock } from "@/components/layout/BookSlotDock";
 import { InViewObserver } from "@/components/motion/InViewObserver";
 import { CursorLabel } from "@/components/motion/CursorLabel";
 import { ScrollFx } from "@/components/motion/ScrollFx";
@@ -35,7 +36,7 @@ const instrument = Instrument_Serif({
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
   title: {
-    default: `${site.name} — ${site.tagline} | Digital Growth Agency in Prayagraj`,
+    default: `${site.name} — ${site.tagline} | Digital Growth Agency`,
     template: `%s | ${site.name}`,
   },
   description: site.description,
@@ -99,6 +100,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           <main id="main">{children}</main>
           <Footer />
         </SmoothScroll>
+        <BookSlotDock />
         <InViewObserver />
         <ScrollFx />
         <CursorLabel />

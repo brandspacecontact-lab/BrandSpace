@@ -15,7 +15,7 @@ export const site = {
   name: "BrandSpace",
   tagline: "Future of Business Growth",
   description:
-    "BrandSpace is a digital growth agency in Prayagraj building high-performance websites, SEO, social media, Meta ads, Google Business Profiles and brand identities that turn attention into measurable growth.",
+    "BrandSpace is a digital growth agency working with businesses worldwide, building high-performance websites, SEO, social media, Meta ads, Google Business Profiles and brand identities that turn attention into measurable growth.",
   url: resolveSiteUrl(),
   locale: "en_IN",
 
@@ -69,6 +69,9 @@ export const navigation = [
   { label: "Blog", href: "/blog" },
   { label: "Contact Us", href: "/contact" },
 ] as const;
+
+/** The slot-booking page. Every "Book Slot" button links here. */
+export const BOOK_SLOT_HREF = "/book-slot";
 
 export const legalLinks = [
   { label: "Privacy Policy", href: "/privacy-policy" },

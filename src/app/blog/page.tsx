@@ -12,7 +12,7 @@ import { FinalCta } from "@/components/home/FinalCta";
 export const metadata: Metadata = pageMetadata({
   title: "Blog — Web, SEO, Social & Growth Insights",
   description:
-    "Practical guides on websites, SEO, Google Business Profile, Meta ads, social media, branding and business growth from the BrandSpace team in Prayagraj.",
+    "Practical guides on websites, SEO, Google Business Profile, Meta ads, social media, branding and business growth from the BrandSpace team.",
   path: "/blog",
 });
 

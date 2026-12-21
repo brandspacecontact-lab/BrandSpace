@@ -89,6 +89,15 @@ export function Clock({ size, ...p }: IconProps) {
   );
 }
 
+export function Calendar({ size, ...p }: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" {...base(size)} {...p}>
+      <rect x="3.5" y="5" width="17" height="15.5" rx="2.5" />
+      <path d="M3.5 10h17M8 3v4M16 3v4M8.5 14.5h2M13.5 14.5h2M8.5 17.5h2" />
+    </svg>
+  );
+}
+
 export function Check({ size, ...p }: IconProps) {
   return (
     <svg viewBox="0 0 24 24" {...base(size)} {...p}>

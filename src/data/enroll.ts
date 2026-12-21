@@ -1,5 +1,5 @@
 /**
- * Enrollment / slot-booking configuration. Edit here — the form, the API and
+ * Book Slot configuration. Edit here — the form, the API and
  * the checkout all read from this file.
  */
 
@@ -31,17 +31,5 @@ export const interestOptions = [
   "Complete Digital Growth Solutions",
 ] as const;
 
-/** Strategy-call slots. Times are IST (Asia/Kolkata). */
-export const slotConfig = {
-  timeZone: "Asia/Kolkata",
-  /** First bookable day is this many days from today (0 = today). */
-  leadDays: 1,
-  /** How many days ahead people can book. */
-  windowDays: 7,
-  /** Weekdays that are closed (0 = Sunday). */
-  closedWeekdays: [0] as number[],
-  /** Slot start times, 24h "HH:MM". */
-  times: ["10:00", "11:30", "13:00", "15:00", "16:30", "18:00"],
-  /** Length of the call, for the confirmation copy. */
-  minutes: 30,
-};
+/** Length of the strategy call, for the form and confirmation copy. The time itself is agreed on WhatsApp after payment. */
+export const callMinutes = 30;

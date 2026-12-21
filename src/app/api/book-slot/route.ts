@@ -1,15 +1,16 @@
 import { NextResponse } from "next/server";
 import { site } from "@/data/site";
 import { BOOKING_FEE_INR } from "@/data/enroll";
-import { describeSlot, enrollSchema, enrollSpamSchema, isBookableSlot } from "@/lib/enroll";
+import { enrollSchema, enrollSpamSchema } from "@/lib/enroll";
 import { MIN_FILL_MS } from "@/lib/contact";
 import { createSlotCheckout, dodoConfigured } from "@/lib/dodo";
 import { notifyTeam } from "@/lib/notify";
 
 /**
- * Enrollment endpoint: validates the answers, tells the team about the lead,
+ * Book Slot endpoint: validates the answers, tells the team about the lead,
  * then creates a Dodo hosted-checkout session for the ₹500 slot fee and
- * returns its URL. The booking is only confirmed by the payment webhook.
+ * returns its URL. The booking is only confirmed by the payment webhook;
+ * the call time is then agreed with the customer on WhatsApp.
  */
 
 const WINDOW_MS = 10 * 60 * 1000;
@@ -56,16 +57,8 @@ export async function POST(request: Request) {
   }
   const d = parsed.data;
 
-  if (!isBookableSlot(d.slot)) {
-    return NextResponse.json(
-      { ok: false, error: "That slot is no longer available. Please pick another time.", fieldErrors: { slot: "Please pick another time." } },
-      { status: 422 },
-    );
-  }
-
   const designation = d.designation === "Other" && d.designationOther ? d.designationOther : d.designation;
   const industry = d.industry === "Other" && d.industryOther ? d.industryOther : d.industry;
-  const slotText = describeSlot(d.slot);
 
   const lines = [
     ["Name", d.name],
@@ -76,13 +69,12 @@ export async function POST(request: Request) {
     ["Operating for", d.experience],
     ["Location", d.location],
     ["Interested in", d.interests.join(", ")],
-    ["Requested slot", slotText],
   ] as const;
 
   if (!dodoConfigured()) {
     if (process.env.NODE_ENV !== "production") {
-      console.info("[enroll] Dodo not configured — enrollment received in development:", d);
-      return NextResponse.json({ ok: true, dev: true, checkoutUrl: "/enroll/confirmed?status=succeeded&dev=1" });
+      console.info("[book-slot] Dodo not configured — booking received in development:", d);
+      return NextResponse.json({ ok: true, dev: true, checkoutUrl: "/book-slot/confirmed?status=succeeded&dev=1" });
     }
     console.error("[enroll] Dodo Payments is not configured (DODO_PAYMENTS_API_KEY / DODO_SLOT_PRODUCT_ID).");
     return NextResponse.json(
@@ -93,12 +85,12 @@ export async function POST(request: Request) {
 
   try {
     // Lead alert first: even if the person abandons checkout, the team has the answers.
-    await notifyTeam(`New enrollment started — ${d.brand} (${slotText})`, [...lines, ["Status", `Awaiting ₹${BOOKING_FEE_INR} payment`]]).catch((err) =>
+    await notifyTeam(`New slot booking started — ${d.brand}`, [...lines, ["Status", `Awaiting ₹${BOOKING_FEE_INR} payment`]]).catch((err) =>
       console.error("[enroll] Lead notification failed:", err),
     );
 
     const session = await createSlotCheckout({
-      returnUrl: `${site.url}/enroll/confirmed`,
+      returnUrl: `${site.url}/book-slot/confirmed`,
       metadata: {
         source: "brandspace-enroll",
         name: cap(d.name, 80),
@@ -109,7 +101,6 @@ export async function POST(request: Request) {
         experience: d.experience,
         location: cap(d.location, 120),
         interests: cap(d.interests.join(", ")),
-        slot: d.slot,
       },
     });
     return NextResponse.json({ ok: true, checkoutUrl: session.checkout_url });

@@ -3,13 +3,13 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { navigation, site } from "@/data/site";
+import { BOOK_SLOT_HREF, navigation, site } from "@/data/site";
 import { whatsappUrl, telUrl, mailUrl } from "@/lib/whatsapp";
 import { cn } from "@/lib/utils";
 import { Logo } from "@/components/ui/Logo";
 import { Magnetic } from "@/components/motion/Magnetic";
 import { useLenis } from "@/components/motion/SmoothScroll";
-import { ArrowUpRight, WhatsApp } from "@/components/ui/Icons";
+import { Calendar, WhatsApp } from "@/components/ui/Icons";
 
 export function Navbar() {
   const pathname = usePathname();
@@ -82,8 +82,8 @@ export function Navbar() {
     };
   }, [open, lenis]);
 
-  // Light pages (the home hero photo, the enrollment flow) get dark type on a pale glass bar.
-  const light = !open && (pathname.startsWith("/enroll") || (pathname === "/" && !scrolled));
+  // Light pages (the home hero photo, the slot-booking flow) get dark type on a pale glass bar.
+  const light = !open && (pathname.startsWith(BOOK_SLOT_HREF) || (pathname === "/" && !scrolled));
   const isActive = (href: string) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
 
   // Sliding pill: follows the hovered link and settles back on the current page.
@@ -172,13 +172,33 @@ export function Navbar() {
           </nav>
 
           <div className="relative z-10 flex shrink-0 items-center gap-2 sm:gap-3">
+            {/* Book Slot — on every page, every screen size */}
+            <Magnetic strength={0.2}>
+              <Link
+                href={BOOK_SLOT_HREF}
+                aria-current={pathname.startsWith(BOOK_SLOT_HREF) ? "page" : undefined}
+                className={cn(
+                  "group relative inline-flex h-11 items-center gap-2 overflow-hidden whitespace-nowrap rounded-full pl-4 pr-4 text-[0.72rem] font-semibold uppercase tracking-[0.12em] min-[400px]:pr-1.5 sm:gap-2.5 sm:pl-5 sm:text-[0.78rem] sm:tracking-[0.14em]",
+                  light ? "bg-ink text-paper" : "bg-paper text-ink",
+                )}
+              >
+                <span aria-hidden className={cn("absolute inset-0 origin-left scale-x-0 rounded-full transition-transform duration-500 ease-[var(--ease-out-expo)] group-hover:scale-x-100", light ? "bg-ink-3" : "bg-white")} />
+                <span className="relative">Book Slot</span>
+                <span className="relative hidden h-8 w-8 place-items-center rounded-full bg-green text-ink transition-transform duration-500 ease-[var(--ease-out-expo)] group-hover:rotate-[-8deg] group-hover:scale-110 min-[400px]:grid">
+                  <Calendar size={16} />
+                </span>
+              </Link>
+            </Magnetic>
+
+            {/* WhatsApp — hidden on the narrowest phones to make room; it's in the menu and the floating dock there. */}
+            <span className="hidden sm:inline-flex">
             <Magnetic strength={0.2}>
               <a
                 href={whatsappUrl()}
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Let’s Grow — chat with BrandSpace on WhatsApp (opens in a new tab)"
-                className="group relative inline-flex h-11 items-center gap-2 overflow-hidden whitespace-nowrap rounded-full bg-green pl-3.5 pr-1.5 text-[0.7rem] font-semibold uppercase tracking-[0.1em] text-ink sm:gap-2.5 sm:pl-5 sm:text-[0.78rem] sm:tracking-[0.14em]"
+                className="group relative inline-flex h-11 items-center gap-2.5 overflow-hidden whitespace-nowrap rounded-full bg-green pl-5 pr-1.5 text-[0.78rem] font-semibold uppercase tracking-[0.14em] text-ink"
               >
                 {/* Fill sweeps across on hover */}
                 <span aria-hidden className="absolute inset-0 origin-left scale-x-0 rounded-full bg-green-bright transition-transform duration-500 ease-[var(--ease-out-expo)] group-hover:scale-x-100" />
@@ -188,6 +208,7 @@ export function Navbar() {
                 </span>
               </a>
             </Magnetic>
+            </span>
 
             <button
               ref={toggleRef}
@@ -280,17 +301,29 @@ export function Navbar() {
             <a href={mailUrl} className="block hover:text-paper">{site.email}</a>
             <a href={telUrl} className="block hover:text-paper">{site.phone.display}</a>
           </div>
-          <a
-            href={whatsappUrl()}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex h-14 items-center justify-between rounded-full bg-green pl-6 pr-2 text-sm font-semibold uppercase tracking-[0.14em] text-ink sm:justify-self-end"
-          >
-            Start Your Project
-            <span className="ml-5 grid h-10 w-10 place-items-center rounded-full bg-ink text-green">
-              <ArrowUpRight size={18} />
-            </span>
-          </a>
+          <div className="grid gap-3 sm:justify-self-end">
+            <Link
+              href={BOOK_SLOT_HREF}
+              onClick={close}
+              className="inline-flex h-14 items-center justify-between rounded-full bg-paper pl-6 pr-2 text-sm font-semibold uppercase tracking-[0.14em] text-ink"
+            >
+              Book Slot
+              <span className="ml-5 grid h-10 w-10 place-items-center rounded-full bg-green text-ink">
+                <Calendar size={18} />
+              </span>
+            </Link>
+            <a
+              href={whatsappUrl()}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex h-14 items-center justify-between rounded-full bg-green pl-6 pr-2 text-sm font-semibold uppercase tracking-[0.14em] text-ink"
+            >
+              Chat on WhatsApp
+              <span className="ml-5 grid h-10 w-10 place-items-center rounded-full bg-ink text-green">
+                <WhatsApp size={18} />
+              </span>
+            </a>
+          </div>
         </div>
       </div>
     </>

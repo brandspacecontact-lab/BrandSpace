@@ -13,7 +13,7 @@ import { ArrowUpRight, Mail, MapPin, Phone, WhatsApp } from "@/components/ui/Ico
 export const metadata: Metadata = pageMetadata({
   title: "Contact — Start Your Project",
   description:
-    "Talk to BrandSpace about your website, SEO, social media, Meta ads, Google Business Profile or branding. WhatsApp +91 9454509113 or send a project brief. Based at IIHMF, MNNIT Allahabad, Prayagraj.",
+    "Talk to BrandSpace about your website, SEO, social media, Meta ads, Google Business Profile or branding. WhatsApp us or send a project brief — we work with businesses worldwide.",
   path: "/contact",
 });
 

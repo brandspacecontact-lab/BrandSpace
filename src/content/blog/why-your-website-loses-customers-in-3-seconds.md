@@ -37,7 +37,7 @@ These metrics influence search rankings, but more importantly they describe whet
 
 Once the page is visible, the words and layout have to do their job fast. We see the same issues again and again:
 
-- **Vague headlines.** “Welcome to our website” tells the visitor nothing. “Verified car servicing in Prayagraj, booked in two minutes” tells them everything.
+- **Vague headlines.** “Welcome to our website” tells the visitor nothing. “Verified car servicing near you, booked in two minutes” tells them everything.
 - **Hidden actions.** If a visitor has to hunt for your phone number or booking button, many won’t.
 - **Walls of text.** People scan. Short sections, clear headings and meaningful images help them find what matters.
 - **Design that fights the content.** Animation and effects should guide attention, not compete for it.

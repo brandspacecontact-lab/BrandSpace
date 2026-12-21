@@ -18,7 +18,7 @@ import { TextLink } from "@/components/ui/Button";
 export const metadata: Metadata = pageMetadata({
   title: "About — Our Story, Mission & Founding Team",
   description:
-    "Meet BrandSpace, a digital growth agency from Prayagraj. Our story, vision, mission and philosophy — and the founding team building websites, search, social and brands that grow businesses.",
+    "Meet BrandSpace, a digital growth agency working with businesses worldwide. Our story, vision, mission and philosophy — and the founding team building websites, search, social and brands that grow businesses.",
   path: "/about",
 });
 
@@ -63,7 +63,7 @@ export default function AboutPage() {
         crumbs={crumbs}
         eyebrow="About BrandSpace"
         title={"We build the *space* businesses grow into."}
-        intro="BrandSpace is a digital growth agency from Prayagraj. We help ambitious businesses look as good as they are, get found by the right people and turn attention into growth."
+        intro="BrandSpace is a digital growth agency for businesses worldwide. We help ambitious businesses look as good as they are, get found by the right people and turn attention into growth."
         visual={<AboutHeroVisual />}
       />
 
@@ -84,13 +84,13 @@ export default function AboutPage() {
           </div>
           <div className="space-y-6 text-[1.1rem] leading-relaxed text-ink/75 lg:col-span-6 lg:col-start-7">
             <p data-reveal="up" style={{ ["--rv-delay" as string]: "0ms" }}>
-              BrandSpace began with a simple observation. Around us in Prayagraj were hotels, clinics, restaurants,
+              BrandSpace began with a simple observation. Everywhere we looked there were hotels, clinics, restaurants,
               garages and service companies doing genuinely excellent work — and yet, online, many of them were almost
               invisible. Outdated websites, neglected Google profiles and social feeds that didn’t reflect the quality of
               the business behind them.
             </p>
             <p data-reveal="up" style={{ ["--rv-delay" as string]: "110ms" }}>
-              Based at IIHMF, MNNIT Allahabad, we set out to close that gap — not with one-off deliverables, but by
+              We set out to close that gap — not with one-off deliverables, but by
               treating a business’s digital presence as one connected system: a brand people recognise, a website that
               converts, search visibility that brings people in, and content and campaigns that keep them coming back.
             </p>

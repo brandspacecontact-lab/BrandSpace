@@ -13,7 +13,7 @@ import { Testimonials } from "@/components/home/Testimonials";
 import { FinalCta } from "@/components/home/FinalCta";
 
 export const metadata: Metadata = pageMetadata({
-  title: `${site.name} — ${site.tagline} | Digital Growth Agency in Prayagraj`,
+  title: `${site.name} — ${site.tagline} | Digital Growth Agency`,
   description: site.description,
   path: "/",
   absoluteTitle: true,
