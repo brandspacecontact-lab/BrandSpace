@@ -97,8 +97,25 @@ points visitors to WhatsApp and email, so enquiries are never silently lost.
 
 ## Book Slot (`/book-slot`)
 
-Every page has a **Book Slot** button. Flow: 3 short steps → **Pay ₹500** on Dodo Payments' hosted checkout →
+Every page has a **Book Slot** button. Flow: 3 short steps → pay the slot amount on **Cashfree** (used when its keys
+are set) or Dodo Payments' hosted checkout →
 `/book-slot/confirmed`. This is the booking amount collected after the first pitch; when the "paid" alert arrives, follow up with the customer on WhatsApp.
+
+### Cashfree (preferred for India — works for unregistered individuals/proprietors)
+
+Cashfree dashboard → Payment Gateway → Developers → API Keys. Also whitelist your domain there.
+
+| Variable | Purpose |
+| --- | --- |
+| `CASHFREE_APP_ID` | App ID (`x-client-id`) |
+| `CASHFREE_SECRET_KEY` | Secret key. Also used to verify webhooks |
+| `CASHFREE_ENVIRONMENT` | `sandbox` while testing with test keys, `production` (default) with live keys |
+| `NEXT_PUBLIC_BOOKING_FEE_INR` | Amount charged and shown (default 45). Cashfree's minimum is ₹1 |
+
+Each order sets its webhook to `/api/cashfree/webhook` automatically (Payment Success → "paid & booked" alert).
+When both Cashfree and Dodo keys are set, Cashfree is used.
+
+### Dodo Payments (alternative)
 
 Set these in the deployment environment (Dodo dashboard → Developer):
 

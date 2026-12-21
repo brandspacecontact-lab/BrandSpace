@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { dodoConfigured, getPayment } from "@/lib/dodo";
+import { cashfreeConfigured, getCashfreeOrder } from "@/lib/cashfree";
 import { whatsappUrl } from "@/lib/whatsapp";
 import { ArrowRight, WhatsApp } from "@/components/ui/Icons";
 
@@ -14,13 +15,14 @@ type Props = { searchParams: Promise<{ [key: string]: string | string[] | undefi
 const first = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
 
 /**
- * Dodo sends people back here after checkout (?payment_id=…&status=…).
+ * Cashfree sends people back here with ?order_id=…, Dodo with ?payment_id=…&status=….
  * The query string alone isn't proof of payment, so when the API is
  * configured we confirm the payment server-side before saying "booked".
  */
 export default async function ConfirmedPage({ searchParams }: Props) {
   const q = await searchParams;
   const paymentId = first(q.payment_id);
+  const orderId = first(q.order_id);
   const claimed = first(q.status);
   const dev = first(q.dev) === "1" && process.env.NODE_ENV !== "production";
 
@@ -29,6 +31,16 @@ export default async function ConfirmedPage({ searchParams }: Props) {
 
   if (dev) {
     state = "paid";
+  } else if (orderId && cashfreeConfigured()) {
+    try {
+      const order = await getCashfreeOrder(orderId);
+      brand = order.order_tags?.brand;
+      if (order.order_tags?.source === "brandspace-enroll") {
+        state = order.order_status === "PAID" ? "paid" : order.order_status === "ACTIVE" ? "pending" : "failed";
+      }
+    } catch {
+      state = "pending";
+    }
   } else if (paymentId && dodoConfigured()) {
     try {
       const payment = await getPayment(paymentId);

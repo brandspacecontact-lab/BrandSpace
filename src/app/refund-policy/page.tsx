@@ -8,7 +8,7 @@ import { JsonLd } from "@/components/seo/JsonLd";
 import { LegalPage } from "@/components/ui/LegalPage";
 
 // Template policy — review the terms below (refund window, adjustment against the first invoice)
-// and have them checked before relying on them. Keep it in line with what you tell Dodo Payments.
+// and have them checked before relying on them. Keep it in line with what you tell your payment gateway (Cashfree / Dodo).
 
 const REFUND_WINDOW_DAYS = 7;
 
@@ -71,8 +71,8 @@ export default function RefundPolicyPage() {
 
         <h2>When you’ll get your money back</h2>
         <p>
-          Approved refunds go back to the original payment method (UPI, card or other) through our payment partner, Dodo
-          Payments. Banks usually show the refund within 5–10 business days.
+          Approved refunds go back to the original payment method (UPI, card or other) through our payment partner
+          (Cashfree Payments or Dodo Payments). Banks usually show the refund within 5–10 business days.
         </p>
 
         <h2>Project work and retainers</h2>

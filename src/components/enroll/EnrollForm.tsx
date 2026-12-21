@@ -7,6 +7,26 @@ import { whatsappUrl } from "@/lib/whatsapp";
 import { cn } from "@/lib/utils";
 import { ArrowRight, Check } from "@/components/ui/Icons";
 
+type CashfreeSdk = { checkout: (opts: { paymentSessionId: string; redirectTarget?: string }) => Promise<{ error?: { message?: string } } | undefined> };
+declare global {
+  interface Window {
+    Cashfree?: (opts: { mode: "sandbox" | "production" }) => CashfreeSdk;
+  }
+}
+
+/** Loads Cashfree's checkout SDK on demand (only when someone actually pays). */
+function loadCashfree(): Promise<NonNullable<Window["Cashfree"]>> {
+  if (window.Cashfree) return Promise.resolve(window.Cashfree);
+  return new Promise((resolve, reject) => {
+    const s = document.createElement("script");
+    s.src = "https://sdk.cashfree.com/js/v3/cashfree.js";
+    s.async = true;
+    s.onload = () => (window.Cashfree ? resolve(window.Cashfree) : reject(new Error("Cashfree SDK missing")));
+    s.onerror = () => reject(new Error("Cashfree SDK failed to load"));
+    document.head.appendChild(s);
+  });
+}
+
 type Values = {
   name: string;
   brand: string;
@@ -122,7 +142,27 @@ export function EnrollForm() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ ...values, website: "", startedAt }),
       });
-      const data = (await res.json().catch(() => ({}))) as { ok?: boolean; checkoutUrl?: string; error?: string; fieldErrors?: Record<string, string> };
+      const data = (await res.json().catch(() => ({}))) as {
+        ok?: boolean;
+        checkoutUrl?: string;
+        provider?: string;
+        mode?: "sandbox" | "production";
+        paymentSessionId?: string;
+        error?: string;
+        fieldErrors?: Record<string, string>;
+      };
+      if (res.ok && data.ok && data.provider === "cashfree" && data.paymentSessionId) {
+        try {
+          const Cashfree = await loadCashfree();
+          const result = await Cashfree({ mode: data.mode ?? "production" }).checkout({ paymentSessionId: data.paymentSessionId, redirectTarget: "_self" });
+          if (result?.error) throw new Error(result.error.message);
+          return; // the browser is moving to Cashfree's checkout
+        } catch {
+          setMessage("We couldn’t open the secure payment page. Please try again, or message us on WhatsApp.");
+          setSubmitting(false);
+          return;
+        }
+      }
       if (res.ok && data.ok && data.checkoutUrl) {
         window.location.assign(data.checkoutUrl);
         return; // keep the button busy while the browser navigates
@@ -255,7 +295,7 @@ export function EnrollForm() {
                 {[
                   "Locks in your slot with the BrandSpace team",
                   "Our team messages you on WhatsApp right after you pay",
-                  "Secure checkout by Dodo Payments — UPI and cards accepted",
+                  "Secure checkout — UPI, cards and netbanking accepted",
                 ].map((t) => (
                   <li key={t} className="flex gap-2.5">
                     <Check size={18} className="mt-0.5 shrink-0 text-green-deep" />
