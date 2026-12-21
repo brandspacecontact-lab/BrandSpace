@@ -99,7 +99,7 @@ export function organizationSchema() {
           addressCountry: site.address.countryCode,
         },
         geo: { "@type": "GeoCoordinates", latitude: site.address.geo.lat, longitude: site.address.geo.lng },
-        areaServed: [{ "@type": "City", name: "Prayagraj" }, { "@type": "Country", name: "India" }],
+        areaServed: { "@type": "Place", name: "Worldwide" },
         hasOfferCatalog: {
           "@type": "OfferCatalog",
           name: "Digital growth services",

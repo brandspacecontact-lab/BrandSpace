@@ -25,6 +25,13 @@ const nextConfig: NextConfig = {
       },
     ],
   },
+  // "Enroll" was renamed to "Book Slot": keep links already shared with prospects working.
+  async redirects() {
+    return [
+      { source: "/enroll", destination: "/book-slot", permanent: true },
+      { source: "/enroll/confirmed", destination: "/book-slot/confirmed", permanent: true },
+    ];
+  },
   async headers() {
     return [
       { source: "/:path*", headers: securityHeaders },

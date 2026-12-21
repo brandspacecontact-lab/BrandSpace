@@ -1,10 +1,16 @@
 /**
- * Enrollment / slot-booking configuration. Edit here — the form, the API and
+ * Book Slot configuration. Edit here — the form, the API and
  * the checkout all read from this file.
  */
 
-/** Slot booking fee in INR. Must match the price of the Dodo product (see README). */
-export const BOOKING_FEE_INR = 500;
+/**
+ * Slot booking amount in INR, shown on the site. The amount actually charged is
+ * the price of the Dodo product (DODO_SLOT_PRODUCT_ID), so keep the two equal.
+ * Override with NEXT_PUBLIC_BOOKING_FEE_INR (e.g. a low amount for a live test),
+ * then redeploy. Dodo's minimum for a one-time INR payment is about $0.50 (~₹45).
+ */
+const feeOverride = Number(process.env.NEXT_PUBLIC_BOOKING_FEE_INR);
+export const BOOKING_FEE_INR = Number.isFinite(feeOverride) && feeOverride > 0 ? feeOverride : 45;
 
 export const designations = ["Founder", "Owner", "Marketing Manager", "Other"] as const;
 
@@ -30,18 +36,3 @@ export const interestOptions = [
   "AI Automation",
   "Complete Digital Growth Solutions",
 ] as const;
-
-/** Strategy-call slots. Times are IST (Asia/Kolkata). */
-export const slotConfig = {
-  timeZone: "Asia/Kolkata",
-  /** First bookable day is this many days from today (0 = today). */
-  leadDays: 1,
-  /** How many days ahead people can book. */
-  windowDays: 7,
-  /** Weekdays that are closed (0 = Sunday). */
-  closedWeekdays: [0] as number[],
-  /** Slot start times, 24h "HH:MM". */
-  times: ["10:00", "11:30", "13:00", "15:00", "16:30", "18:00"],
-  /** Length of the call, for the confirmation copy. */
-  minutes: 30,
-};

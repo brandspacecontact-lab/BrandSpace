@@ -1,15 +1,17 @@
 import { NextResponse } from "next/server";
 import { site } from "@/data/site";
 import { BOOKING_FEE_INR } from "@/data/enroll";
-import { describeSlot, enrollSchema, enrollSpamSchema, isBookableSlot } from "@/lib/enroll";
+import { enrollSchema, enrollSpamSchema } from "@/lib/enroll";
 import { MIN_FILL_MS } from "@/lib/contact";
 import { createSlotCheckout, dodoConfigured } from "@/lib/dodo";
+import { cashfreeConfigured, cashfreeMode, createCashfreeOrder } from "@/lib/cashfree";
 import { notifyTeam } from "@/lib/notify";
 
 /**
- * Enrollment endpoint: validates the answers, tells the team about the lead,
- * then creates a Dodo hosted-checkout session for the ₹500 slot fee and
- * returns its URL. The booking is only confirmed by the payment webhook.
+ * Book Slot endpoint: validates the answers, tells the team about the lead,
+ * then starts the payment for the slot fee: a Cashfree order when Cashfree
+ * keys are set (preferred), otherwise a Dodo hosted-checkout session. The booking is only confirmed by the payment webhook;
+ * the team then follows up on WhatsApp.
  */
 
 const WINDOW_MS = 10 * 60 * 1000;
@@ -56,16 +58,8 @@ export async function POST(request: Request) {
   }
   const d = parsed.data;
 
-  if (!isBookableSlot(d.slot)) {
-    return NextResponse.json(
-      { ok: false, error: "That slot is no longer available. Please pick another time.", fieldErrors: { slot: "Please pick another time." } },
-      { status: 422 },
-    );
-  }
-
   const designation = d.designation === "Other" && d.designationOther ? d.designationOther : d.designation;
   const industry = d.industry === "Other" && d.industryOther ? d.industryOther : d.industry;
-  const slotText = describeSlot(d.slot);
 
   const lines = [
     ["Name", d.name],
@@ -76,15 +70,49 @@ export async function POST(request: Request) {
     ["Operating for", d.experience],
     ["Location", d.location],
     ["Interested in", d.interests.join(", ")],
-    ["Requested slot", slotText],
   ] as const;
+
+  const metadata = {
+    source: "brandspace-enroll",
+    name: cap(d.name, 80),
+    brand: cap(d.brand, 120),
+    designation: cap(designation, 60),
+    whatsapp: cap(d.whatsapp, 30),
+    industry: cap(industry, 80),
+    experience: d.experience,
+    location: cap(d.location, 120),
+    interests: cap(d.interests.join(", "), 250),
+  };
+
+  if (cashfreeConfigured()) {
+    try {
+      await notifyTeam(`New slot booking started — ${d.brand}`, [...lines, ["Status", `Awaiting ₹${BOOKING_FEE_INR} payment`]]).catch((err) =>
+        console.error("[book-slot] Lead notification failed:", err),
+      );
+      const order = await createCashfreeOrder({
+        amountInr: BOOKING_FEE_INR,
+        customer: { name: d.name, phone: d.whatsapp },
+        returnUrl: `${site.url}/book-slot/confirmed?order_id={order_id}`,
+        notifyUrl: `${site.url}/api/cashfree/webhook`,
+        tags: metadata,
+      });
+      if (!order.payment_session_id) throw new Error(`Cashfree order ${order.order_id} has no payment_session_id`);
+      return NextResponse.json({ ok: true, provider: "cashfree", mode: cashfreeMode(), paymentSessionId: order.payment_session_id });
+    } catch (err) {
+      console.error("[book-slot] Cashfree order creation failed:", err);
+      return NextResponse.json(
+        { ok: false, error: "We couldn’t start the payment. Please try again, or message us on WhatsApp and we’ll book your slot." },
+        { status: 502 },
+      );
+    }
+  }
 
   if (!dodoConfigured()) {
     if (process.env.NODE_ENV !== "production") {
-      console.info("[enroll] Dodo not configured — enrollment received in development:", d);
-      return NextResponse.json({ ok: true, dev: true, checkoutUrl: "/enroll/confirmed?status=succeeded&dev=1" });
+      console.info("[book-slot] No payment provider configured — booking received in development:", d);
+      return NextResponse.json({ ok: true, dev: true, checkoutUrl: "/book-slot/confirmed?status=succeeded&dev=1" });
     }
-    console.error("[enroll] Dodo Payments is not configured (DODO_PAYMENTS_API_KEY / DODO_SLOT_PRODUCT_ID).");
+    console.error("[enroll] No payment provider is configured (CASHFREE_APP_ID / CASHFREE_SECRET_KEY, or DODO_PAYMENTS_API_KEY / DODO_SLOT_PRODUCT_ID).");
     return NextResponse.json(
       { ok: false, error: "Online booking is temporarily unavailable. Please message us on WhatsApp and we’ll book you in." },
       { status: 503 },
@@ -93,24 +121,13 @@ export async function POST(request: Request) {
 
   try {
     // Lead alert first: even if the person abandons checkout, the team has the answers.
-    await notifyTeam(`New enrollment started — ${d.brand} (${slotText})`, [...lines, ["Status", `Awaiting ₹${BOOKING_FEE_INR} payment`]]).catch((err) =>
+    await notifyTeam(`New slot booking started — ${d.brand}`, [...lines, ["Status", `Awaiting ₹${BOOKING_FEE_INR} payment`]]).catch((err) =>
       console.error("[enroll] Lead notification failed:", err),
     );
 
     const session = await createSlotCheckout({
-      returnUrl: `${site.url}/enroll/confirmed`,
-      metadata: {
-        source: "brandspace-enroll",
-        name: cap(d.name, 80),
-        brand: cap(d.brand, 120),
-        designation: cap(designation, 60),
-        whatsapp: cap(d.whatsapp, 30),
-        industry: cap(industry, 80),
-        experience: d.experience,
-        location: cap(d.location, 120),
-        interests: cap(d.interests.join(", ")),
-        slot: d.slot,
-      },
+      returnUrl: `${site.url}/book-slot/confirmed`,
+      metadata,
     });
     return NextResponse.json({ ok: true, checkoutUrl: session.checkout_url });
   } catch (err) {

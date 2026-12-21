@@ -73,7 +73,7 @@ export default function TermsPage() {
         <h2>Contact</h2>
         <p>
           Questions about these terms? Email <a href={`mailto:${site.email}`}>{site.email}</a>. Read our{" "}
-          <Link href="/privacy-policy">Privacy Policy</Link>.
+          <Link href="/privacy-policy">Privacy Policy</Link> and <Link href="/refund-policy">Refund &amp; Cancellation Policy</Link>.
         </p>
       </LegalPage>
     </>

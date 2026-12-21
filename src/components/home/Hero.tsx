@@ -1,7 +1,7 @@
 import { Photo } from "@/components/ui/Photo";
 import { heroPhoto } from "@/lib/images";
 import { site } from "@/data/site";
-import { WhatsAppButton, TextLink } from "@/components/ui/Button";
+import { BookSlotButton, WhatsAppButton } from "@/components/ui/Button";
 import { ArrowDown } from "@/components/ui/Icons";
 
 /**
@@ -10,25 +10,16 @@ import { ArrowDown } from "@/components/ui/Icons";
  */
 export function Hero() {
   return (
-    <section aria-labelledby="hero-title" className="relative isolate flex min-h-[100svh] flex-col overflow-hidden bg-paper text-ink">
-      <Photo
-        src={heroPhoto.src}
-        alt={heroPhoto.alt}
-        fill
-        priority
-        quality={85}
-        sizes="100vw"
-        className="-z-10 object-cover"
-        style={{ objectPosition: heroPhoto.position }}
-      />
-      {/* Keep the left (type) side airy; let the photograph breathe on the right. */}
-      <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 bg-[linear-gradient(100deg,rgb(243_244_239/0.92)_0%,rgb(243_244_239/0.7)_38%,rgb(243_244_239/0)_70%)] max-md:bg-[linear-gradient(180deg,rgb(243_244_239/0.96)_0%,rgb(243_244_239/0.84)_55%,rgb(243_244_239/0)_88%)]" />
-      <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-40 bg-gradient-to-t from-ink/25 to-transparent" />
+    <section aria-labelledby="hero-title" className="relative isolate flex flex-col overflow-hidden bg-paper text-ink md:min-h-[100svh]">
+      {/* Desktop: the photo fills the hero behind the type. Phones: it becomes a framed card under the buttons (see below). */}
+      <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 hidden bg-[linear-gradient(100deg,rgb(243_244_239/0.92)_0%,rgb(243_244_239/0.7)_38%,rgb(243_244_239/0)_70%)] md:block" />
+      <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 hidden h-40 bg-gradient-to-t from-ink/25 to-transparent md:block" />
+      <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[30rem] bg-[radial-gradient(70%_70%_at_20%_0%,rgb(91_209_123/0.14),transparent)] md:hidden" />
 
-      <div className="container-bs flex flex-1 flex-col justify-start pb-28 pt-[calc(var(--header-h)+clamp(3rem,12svh,8rem))] md:justify-center md:pt-[var(--header-h)]">
+      <div className="container-bs flex flex-1 flex-col justify-start pt-[calc(var(--header-h)+2.5rem)] md:justify-center md:pb-28 md:pt-[var(--header-h)]">
         <p className="eyebrow flex items-center gap-3 text-ink/65">
           <span className="h-[7px] w-[7px] rounded-full bg-green" aria-hidden />
-          Digital growth agency · Prayagraj
+          Digital growth agency · Worldwide
         </p>
         <h1 id="hero-title" className="font-display-tight mt-6 max-w-[11ch] text-[clamp(3.4rem,9.5vw,9rem)] font-semibold">
           {site.name}
@@ -39,9 +30,28 @@ export function Hero() {
         <p className="mt-8 max-w-md text-lg leading-relaxed text-ink/70">
           Websites, search, social and ads — built as one system that turns attention into enquiries, and enquiries into growth.
         </p>
-        <div className="mt-10 flex flex-wrap items-center gap-x-8 gap-y-5">
-          <WhatsAppButton size="lg">Start Growing</WhatsAppButton>
-          <TextLink href="#services" className="text-ink">Explore what we do</TextLink>
+        <div className="mt-10 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:gap-4">
+          <BookSlotButton variant="dark" size="lg" className="w-full sm:w-auto">
+            Book Slot
+          </BookSlotButton>
+          <WhatsAppButton size="lg" className="w-full sm:w-auto">
+            Start Growing
+          </WhatsAppButton>
+        </div>
+      </div>
+
+      <div className="container-bs relative mt-10 pb-24 md:absolute md:inset-0 md:-z-20 md:m-0 md:max-w-none md:p-0">
+        <div className="relative aspect-[4/3] overflow-hidden rounded-[18px] shadow-[0_30px_60px_-30px_rgba(13,42,23,0.45)] md:aspect-auto md:h-full md:rounded-none md:shadow-none">
+          <Photo
+            src={heroPhoto.src}
+            alt={heroPhoto.alt}
+            fill
+            priority
+            quality={85}
+            sizes="(max-width: 767px) 92vw, 100vw"
+            className="object-cover"
+            style={{ objectPosition: heroPhoto.position }}
+          />
         </div>
       </div>
 

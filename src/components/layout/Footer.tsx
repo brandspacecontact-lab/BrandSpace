@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { activeSocials, legalLinks, navigation, site } from "@/data/site";
+import { activeSocials, BOOK_SLOT_HREF, legalLinks, navigation, site } from "@/data/site";
 import { services } from "@/data/services";
 import { mailUrl, telUrl, whatsappUrl } from "@/lib/whatsapp";
 import { LogoMark } from "@/components/ui/Logo";
@@ -25,7 +25,7 @@ export function Footer() {
               Future of Business Growth.
             </p>
             <p className="mt-5 max-w-sm text-sm leading-relaxed text-paper/60">
-              A digital growth agency from Prayagraj, building websites, search visibility, social presence and brands that grow.
+              A digital growth agency for businesses worldwide, building websites, search visibility, social presence and brands that grow.
             </p>
           </div>
 
@@ -40,6 +40,11 @@ export function Footer() {
                     </Link>
                   </li>
                 ))}
+                <li>
+                  <Link href={BOOK_SLOT_HREF} className="font-medium text-green transition-colors hover:text-green-bright">
+                    Book Slot
+                  </Link>
+                </li>
               </ul>
             </div>
             <div>
@@ -75,7 +80,7 @@ export function Footer() {
           </nav>
         </div>
 
-        <div className="mt-16 flex flex-col gap-8 border-t border-paper/[0.08] py-8 sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-16 flex flex-col gap-8 border-t border-paper/[0.08] pb-28 pt-8 sm:flex-row sm:pb-8 sm:items-center sm:justify-between">
           <ul className="flex flex-wrap gap-x-6 gap-y-3" aria-label="Social links">
             {socials.map((s) => (
               <li key={s.label}>

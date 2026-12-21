@@ -1,7 +1,7 @@
 import { site } from "@/data/site";
 import { mailUrl, telUrl } from "@/lib/whatsapp";
 import { RevealText } from "@/components/motion/RevealText";
-import { WhatsAppButton, TextLink } from "@/components/ui/Button";
+import { BookSlotButton, WhatsAppButton, TextLink } from "@/components/ui/Button";
 
 export function FinalCta({
   title = "Ready to build\nyour *space?*",
@@ -31,7 +31,8 @@ export function FinalCta({
             {body}
           </p>
           <div data-reveal="up" className="flex flex-col gap-6 sm:flex-row sm:items-center lg:col-span-7 lg:justify-end">
-            <WhatsAppButton variant="dark" size="lg">
+            <BookSlotButton variant="dark" size="lg" />
+            <WhatsAppButton variant="light" size="lg">
               Start Your Project
             </WhatsAppButton>
             <TextLink href="/contact">Send a project brief</TextLink>
@@ -44,9 +45,7 @@ export function FinalCta({
           <a href={mailUrl} className="hover:text-ink">
             {site.email}
           </a>
-          <span>
-            {site.address.locality}, {site.address.region}
-          </span>
+          <span>Working with clients worldwide</span>
         </div>
       </div>
     </section>

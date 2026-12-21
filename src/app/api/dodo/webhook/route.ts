@@ -1,7 +1,6 @@
 import { NextResponse } from "next/server";
 import { verifyWebhook } from "@/lib/dodo";
 import { notifyTeam } from "@/lib/notify";
-import { describeSlot } from "@/lib/enroll";
 import { BOOKING_FEE_INR } from "@/data/enroll";
 
 /**
@@ -32,8 +31,8 @@ export async function POST(request: Request) {
   if (event.type === "payment.succeeded" && event.data?.metadata?.source === "brandspace-enroll") {
     const m = event.data.metadata;
     try {
-      await notifyTeam(`Slot booked & paid — ${m.brand ?? "new lead"} (${m.slot ? describeSlot(m.slot) : "slot n/a"})`, [
-        ["Status", `Paid ₹${BOOKING_FEE_INR} — slot confirmed`],
+      await notifyTeam(`Slot booked & paid — ${m.brand ?? "new lead"}`, [
+        ["Status", `Paid ₹${BOOKING_FEE_INR} — slot reserved, follow up on WhatsApp`],
         ["Payment ID", event.data.payment_id ?? "—"],
         ["Name", m.name ?? "—"],
         ["Business / Brand", m.brand ?? "—"],
@@ -43,7 +42,8 @@ export async function POST(request: Request) {
         ["Operating for", m.experience ?? "—"],
         ["Location", m.location ?? "—"],
         ["Interested in", m.interests ?? "—"],
-        ["Slot", m.slot ? describeSlot(m.slot) : "—"],
+        // Checkouts started before the date/time picker was removed still carry a slot.
+        ...(m.slot ? ([["Requested slot", `${m.slot} IST`]] as const) : []),
       ]);
     } catch (err) {
       console.error("[dodo-webhook] Notification failed:", err);

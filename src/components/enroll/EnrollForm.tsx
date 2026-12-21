@@ -1,11 +1,31 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { BOOKING_FEE_INR, designations, experienceOptions, industries, interestOptions, slotConfig } from "@/data/enroll";
-import { buildSlotDays, describeSlot, enrollSchema, type SlotDay } from "@/lib/enroll";
+import { useRef, useState } from "react";
+import { BOOKING_FEE_INR, designations, experienceOptions, industries, interestOptions } from "@/data/enroll";
+import { enrollSchema } from "@/lib/enroll";
 import { whatsappUrl } from "@/lib/whatsapp";
 import { cn } from "@/lib/utils";
-import { ArrowRight } from "@/components/ui/Icons";
+import { ArrowRight, Check } from "@/components/ui/Icons";
+
+type CashfreeSdk = { checkout: (opts: { paymentSessionId: string; redirectTarget?: string }) => Promise<{ error?: { message?: string } } | undefined> };
+declare global {
+  interface Window {
+    Cashfree?: (opts: { mode: "sandbox" | "production" }) => CashfreeSdk;
+  }
+}
+
+/** Loads Cashfree's checkout SDK on demand (only when someone actually pays). */
+function loadCashfree(): Promise<NonNullable<Window["Cashfree"]>> {
+  if (window.Cashfree) return Promise.resolve(window.Cashfree);
+  return new Promise((resolve, reject) => {
+    const s = document.createElement("script");
+    s.src = "https://sdk.cashfree.com/js/v3/cashfree.js";
+    s.async = true;
+    s.onload = () => (window.Cashfree ? resolve(window.Cashfree) : reject(new Error("Cashfree SDK missing")));
+    s.onerror = () => reject(new Error("Cashfree SDK failed to load"));
+    document.head.appendChild(s);
+  });
+}
 
 type Values = {
   name: string;
@@ -18,7 +38,6 @@ type Values = {
   experience: string;
   location: string;
   interests: string[];
-  slot: string;
 };
 
 const initial: Values = {
@@ -32,14 +51,12 @@ const initial: Values = {
   experience: "",
   location: "",
   interests: [],
-  slot: "",
 };
 
 const STEPS = [
   { title: "About you", fields: ["name", "brand", "designation", "whatsapp"] },
   { title: "Your business", fields: ["industry", "experience", "location"] },
   { title: "What you need", fields: ["interests"] },
-  { title: "Pick a slot", fields: ["slot"] },
 ] as const;
 
 type Key = keyof Values;
@@ -80,18 +97,8 @@ export function EnrollForm() {
   const [serverErrors, setServerErrors] = useState<Partial<Record<Key, string>>>({});
   const [submitting, setSubmitting] = useState(false);
   const [message, setMessage] = useState("");
-  const [days, setDays] = useState<SlotDay[]>([]);
-  const [activeDate, setActiveDate] = useState("");
   const [startedAt] = useState(() => Date.now());
   const topRef = useRef<HTMLDivElement>(null);
-
-  // Slots depend on "now", so they're computed on the client only.
-  useEffect(() => {
-    const d = buildSlotDays();
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- time-dependent, must not be rendered on the server
-    setDays(d);
-    setActiveDate(d.find((x) => x.times.some((t) => !t.disabled))?.date ?? d[0]?.date ?? "");
-  }, []);
 
   const errors = { ...validate(values), ...serverErrors };
   const set = <K extends Key>(k: K, v: Values[K]) => {
@@ -130,12 +137,32 @@ export function EnrollForm() {
     setSubmitting(true);
     setMessage("");
     try {
-      const res = await fetch("/api/enroll", {
+      const res = await fetch("/api/book-slot", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ ...values, website: "", startedAt }),
       });
-      const data = (await res.json().catch(() => ({}))) as { ok?: boolean; checkoutUrl?: string; error?: string; fieldErrors?: Record<string, string> };
+      const data = (await res.json().catch(() => ({}))) as {
+        ok?: boolean;
+        checkoutUrl?: string;
+        provider?: string;
+        mode?: "sandbox" | "production";
+        paymentSessionId?: string;
+        error?: string;
+        fieldErrors?: Record<string, string>;
+      };
+      if (res.ok && data.ok && data.provider === "cashfree" && data.paymentSessionId) {
+        try {
+          const Cashfree = await loadCashfree();
+          const result = await Cashfree({ mode: data.mode ?? "production" }).checkout({ paymentSessionId: data.paymentSessionId, redirectTarget: "_self" });
+          if (result?.error) throw new Error(result.error.message);
+          return; // the browser is moving to Cashfree's checkout
+        } catch {
+          setMessage("We couldn’t open the secure payment page. Please try again, or message us on WhatsApp.");
+          setSubmitting(false);
+          return;
+        }
+      }
       if (res.ok && data.ok && data.checkoutUrl) {
         window.location.assign(data.checkoutUrl);
         return; // keep the button busy while the browser navigates
@@ -149,9 +176,8 @@ export function EnrollForm() {
     setSubmitting(false);
   };
 
-  const day = days.find((d) => d.date === activeDate);
   const last = step === STEPS.length - 1;
-  const helpUrl = whatsappUrl("Hi BrandSpace, I need help booking my strategy slot.");
+  const helpUrl = whatsappUrl("Hi BrandSpace, I’d like to reserve my slot but need a hand.");
 
   return (
     <div ref={topRef} className="scroll-mt-28">
@@ -183,7 +209,7 @@ export function EnrollForm() {
             </div>
             <div>
               <label htmlFor="brand" className={label}>Business / brand name</label>
-              <input id="brand" autoComplete="organization" value={values.brand} onChange={(e) => set("brand", e.target.value)} className={input} placeholder="e.g. Lotus Dental Care" />
+              <input id="brand" autoComplete="organization" value={values.brand} onChange={(e) => set("brand", e.target.value)} className={input} placeholder="Your business or brand name" />
               {err("brand")}
             </div>
             <fieldset>
@@ -202,7 +228,7 @@ export function EnrollForm() {
             </fieldset>
             <div>
               <label htmlFor="whatsapp" className={label}>WhatsApp number</label>
-              <input id="whatsapp" type="tel" inputMode="tel" autoComplete="tel" value={values.whatsapp} onChange={(e) => set("whatsapp", e.target.value)} className={input} placeholder="+91 98765 43210" />
+              <input id="whatsapp" type="tel" inputMode="tel" autoComplete="tel" value={values.whatsapp} onChange={(e) => set("whatsapp", e.target.value)} className={input} placeholder="Your WhatsApp number, with country code" />
               {err("whatsapp")}
             </div>
           </>
@@ -237,118 +263,71 @@ export function EnrollForm() {
             </fieldset>
             <div>
               <label htmlFor="location" className={label}>Where is your business located?</label>
-              <input id="location" autoComplete="address-level2" value={values.location} onChange={(e) => set("location", e.target.value)} className={input} placeholder="City, State" />
+              <input id="location" autoComplete="address-level2" value={values.location} onChange={(e) => set("location", e.target.value)} className={input} placeholder="City, Country" />
               {err("location")}
             </div>
           </>
         )}
 
         {step === 2 && (
-          <fieldset>
-            <legend className={label}>Which services are you interested in? <span className="text-ink/50">(pick any)</span></legend>
-            <div role="group" className="flex flex-wrap gap-2">
-              {interestOptions.map((d) => {
-                const on = values.interests.includes(d);
-                return (
-                  <Chip key={d} multi selected={on} onClick={() => set("interests", on ? values.interests.filter((x) => x !== d) : [...values.interests, d])}>
-                    {d}
-                  </Chip>
-                );
-              })}
-            </div>
-            {err("interests")}
-          </fieldset>
-        )}
-
-        {step === 3 && (
-          <div>
-            <p className="text-[0.95rem] leading-relaxed text-ink/70">
-              Choose a {slotConfig.minutes}-minute strategy call with the BrandSpace team. Times are in IST. The ₹{BOOKING_FEE_INR} slot fee secures your time.
-            </p>
-
-            {days.length === 0 ? (
-              <p className="mt-6 text-ink/60">Loading available slots…</p>
-            ) : (
-              <>
-                <div role="radiogroup" aria-label="Choose a day" className="-mx-1 mt-6 flex gap-2 overflow-x-auto px-1 pb-2">
-                  {days.map((d) => {
-                    const on = d.date === activeDate;
-                    return (
-                      <button
-                        key={d.date}
-                        type="button"
-                        role="radio"
-                        aria-checked={on}
-                        onClick={() => setActiveDate(d.date)}
-                        className={cn(
-                          "shrink-0 rounded-[12px] border px-4 py-2.5 text-center transition-colors",
-                          on ? "border-ink bg-ink text-paper" : "border-ink/15 bg-white text-ink hover:border-ink/40",
-                        )}
-                      >
-                        <span className="block text-[0.7rem] font-medium uppercase tracking-[0.14em] opacity-70">{d.weekday}</span>
-                        <span className="block text-[0.95rem] font-semibold">{d.label}</span>
-                      </button>
-                    );
-                  })}
-                </div>
-
-                <div role="radiogroup" aria-label="Choose a time" className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3">
-                  {day?.times.map((t) => {
-                    const on = values.slot === t.value;
-                    return (
-                      <button
-                        key={t.value}
-                        type="button"
-                        role="radio"
-                        aria-checked={on}
-                        disabled={t.disabled}
-                        onClick={() => set("slot", t.value)}
-                        className={cn(
-                          "min-h-12 rounded-[10px] border px-3 py-2 text-[0.95rem] font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-35",
-                          on ? "border-green-deep bg-green-deep text-white" : "border-ink/15 bg-white text-ink hover:border-ink/40",
-                        )}
-                      >
-                        {t.label}
-                      </button>
-                    );
-                  })}
-                </div>
-              </>
-            )}
-            {err("slot")}
-
-            {values.slot && (
-              <div className="mt-6 rounded-[12px] bg-ink/[0.04] p-4 text-[0.92rem] text-ink/75">
-                <p>
-                  <span className="font-semibold text-ink">{describeSlot(values.slot)}</span> · {values.brand || "your business"}
-                </p>
-                <p className="mt-1">You’ll pay ₹{BOOKING_FEE_INR} on the next screen via Dodo Payments (UPI, cards, netbanking).</p>
+          <>
+            <fieldset>
+              <legend className={label}>Which services are you interested in? <span className="text-ink/50">(pick any)</span></legend>
+              <div role="group" className="flex flex-wrap gap-2">
+                {interestOptions.map((d) => {
+                  const on = values.interests.includes(d);
+                  return (
+                    <Chip key={d} multi selected={on} onClick={() => set("interests", on ? values.interests.filter((x) => x !== d) : [...values.interests, d])}>
+                      {d}
+                    </Chip>
+                  );
+                })}
               </div>
-            )}
-          </div>
+              {err("interests")}
+            </fieldset>
+
+            <div className="rounded-[14px] border border-green-deep/20 bg-green/[0.08] p-5 text-[0.92rem] leading-relaxed text-ink/80">
+              <p className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+                <span className="font-semibold text-ink">Your growth slot{values.brand ? ` · ${values.brand}` : ""}</span>
+                <span className="font-display text-xl font-semibold text-ink">₹{BOOKING_FEE_INR}</span>
+              </p>
+              <ul className="mt-3 space-y-2">
+                {[
+                  "Locks in your slot with the BrandSpace team",
+                  "Our team messages you on WhatsApp right after you pay",
+                  "Secure checkout — UPI, cards and netbanking accepted",
+                ].map((t) => (
+                  <li key={t} className="flex gap-2.5">
+                    <Check size={18} className="mt-0.5 shrink-0 text-green-deep" />
+                    <span>{t}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </>
         )}
 
         {message && (
           <div role="alert" className="rounded-[10px] border border-[#b3261e]/30 bg-[#b3261e]/[0.06] p-4 text-[0.92rem] text-[#8c1d18]">
             {message}{" "}
             <a href={helpUrl} target="_blank" rel="noopener noreferrer" className="underline">
-              Book on WhatsApp instead
+              Reserve on WhatsApp instead
             </a>
           </div>
         )}
 
-        <div className="flex items-center gap-3 pt-1">
+        <div className="flex flex-col-reverse gap-3 pt-1 sm:flex-row sm:items-center">
           {step > 0 && (
-            <button type="button" onClick={() => go(step - 1)} disabled={submitting} className="h-14 rounded-full border border-ink/20 px-6 text-[0.82rem] font-semibold uppercase tracking-[0.14em] text-ink transition-colors hover:border-ink/60 disabled:opacity-50">
+            <button type="button" onClick={() => go(step - 1)} disabled={submitting} className="h-14 w-full rounded-full border border-ink/20 px-6 sm:w-auto text-[0.82rem] font-semibold uppercase tracking-[0.14em] text-ink transition-colors hover:border-ink/60 disabled:opacity-50">
               Back
             </button>
           )}
           <button
             type="submit"
             disabled={submitting}
-            className="group inline-flex h-14 flex-1 items-center justify-between rounded-full bg-ink pl-7 pr-2 text-[0.82rem] font-semibold uppercase tracking-[0.14em] text-paper transition-colors hover:bg-ink-3 disabled:opacity-60 sm:flex-none sm:min-w-72"
+            className="group inline-flex h-14 w-full items-center justify-between whitespace-nowrap rounded-full bg-ink pl-5 pr-2 text-[0.78rem] sm:pl-7 sm:text-[0.82rem] font-semibold uppercase tracking-[0.14em] text-paper transition-colors hover:bg-ink-3 disabled:opacity-60 sm:w-auto sm:min-w-72"
           >
-            {submitting ? "Opening payment…" : last ? `Pay ₹${BOOKING_FEE_INR} & book slot` : "Continue"}
+            {submitting ? "Opening secure payment…" : last ? `Reserve my slot · ₹${BOOKING_FEE_INR}` : "Continue"}
             <span className="ml-5 grid h-10 w-10 place-items-center rounded-full bg-green text-ink">
               <ArrowRight size={17} />
             </span>

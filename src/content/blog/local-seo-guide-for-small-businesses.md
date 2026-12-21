@@ -1,15 +1,15 @@
 Search engine optimisation has a reputation for being complicated, expensive and slow. For a national e-commerce brand competing on thousands of keywords, it can be. For a local business, it’s far more manageable — because you don’t need to beat the whole internet. You only need to be the clear, trustworthy choice for people searching near you.
 
-This playbook is how we approach local SEO for small businesses in Prayagraj and beyond. It’s designed so a small team can actually keep it going.
+This playbook is how we approach local SEO for small businesses, wherever they are. It’s designed so a small team can actually keep it going.
 
 ## Start with how your customers search
 
 Before touching your website, write down the phrases real customers use. Not industry jargon — the words they type or say into their phones.
 
-- Service + location: “physiotherapy clinic Prayagraj”, “banquet hall Civil Lines”
+- Service + location: “physiotherapy clinic [your city]”, “banquet hall [your neighbourhood]”
 - Service + “near me”: “car AC repair near me”
 - Problem-based: “tooth pain at night what to do”
-- Comparison and trust: “best boutique hotel in Prayagraj”, “verified garage”
+- Comparison and trust: “best boutique hotel in [your city]”, “verified garage”
 
 Talk to your front-desk team; they hear these questions every day. Check the search suggestions Google shows as you type. Look at the “People also ask” box. You’ll quickly build a list of the searches that matter.
 

@@ -10,7 +10,7 @@ import { FinalCta } from "@/components/home/FinalCta";
 export const metadata: Metadata = pageMetadata({
   title: "Portfolio — Websites & Growth Case Studies",
   description:
-    "Case studies from BrandSpace: websites, SEO, social media and Meta ads for hospitality, nightlife, automotive, workforce and healthcare brands in Prayagraj and across India.",
+    "Case studies from BrandSpace: websites, SEO, social media and Meta ads for hospitality, nightlife, automotive, workforce and healthcare brands.",
   path: "/portfolio",
 });
 

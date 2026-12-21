@@ -7,7 +7,7 @@ import { createHmac, timingSafeEqual } from "node:crypto";
  * Env:
  *   DODO_PAYMENTS_API_KEY        secret API key
  *   DODO_PAYMENTS_ENVIRONMENT    "live_mode" (default) or "test_mode"
- *   DODO_SLOT_PRODUCT_ID         id of the ₹500 "Strategy slot" product
+ *   DODO_SLOT_PRODUCT_ID         id of the ₹500 "Growth slot" product
  *   DODO_PAYMENTS_WEBHOOK_KEY    webhook signing secret ("whsec_…")
  */
 

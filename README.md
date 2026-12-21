@@ -1,6 +1,6 @@
 # BrandSpace — Future of Business Growth
 
-The website for **BrandSpace**, a digital growth agency in Prayagraj offering Web Development + SEO,
+The website for **BrandSpace**, a digital growth agency working with businesses worldwide, offering Web Development + SEO,
 Social Media Management, Meta Ads, Google Business Profile Optimization and Digital Branding.
 
 Built with **Next.js 16 (App Router, Turbopack) · TypeScript · Tailwind CSS v4 · GSAP · Lenis**.
@@ -14,10 +14,10 @@ Built with **Next.js 16 (App Router, Turbopack) · TypeScript · Tailwind CSS v4
 | `/about` | Story, vision, mission, philosophy, approach, difference, **Meet the Founding Team** |
 | `/blog`, `/blog/[slug]`, `/blog/category/[category]` | Markdown blog with categories, TOC, related articles, sharing |
 | `/contact` | Conversion-focused contact page with validated project-brief form |
-| `/enroll`, `/enroll/confirmed` | Post-pitch enrollment: quick questions → slot pick → ₹500 Dodo Payments checkout (unlisted, `noindex`) |
-| `/privacy-policy`, `/terms` | Legal templates (have them reviewed before launch) |
+| `/book-slot`, `/book-slot/confirmed` | Book Slot: slot booking after the first pitch: 3 quick steps → ₹500 booking amount on Dodo Payments. Linked from the navbar, hero, CTAs, footer and a floating button on every page. Old `/enroll` links redirect here. |
+| `/privacy-policy`, `/terms`, `/refund-policy` | Legal templates (have them reviewed before launch). Dodo Payments requires the refund policy for website verification |
 
-All pages are statically generated except `/enroll/confirmed`, `POST /api/contact`, `POST /api/enroll` and `POST /api/dodo/webhook`.
+All pages are statically generated except `/book-slot/confirmed`, `POST /api/contact`, `POST /api/book-slot` and `POST /api/dodo/webhook`.
 
 ## Getting started
 
@@ -42,7 +42,7 @@ Presentation components never hard-code business content. Edit these files:
 | `src/data/team.ts` | Founders: roles, bios, portraits |
 | `src/data/approach.ts` | Why-BrandSpace pillars and the 6-step process |
 | `src/data/blog.ts` + `src/content/blog/*.md` | Blog index/metadata + article bodies (Markdown) |
-| `src/data/enroll.ts` | Enrollment options, slot fee (₹500) and bookable slot days/times |
+| `src/data/enroll.ts` | Book Slot form options, booking amount (₹500) |
 | `src/lib/images.ts` | Hero and editorial photography (Unsplash) |
 
 ### ⚠️ Placeholder content to replace before launch
@@ -95,10 +95,27 @@ points visitors to WhatsApp and email, so enquiries are never silently lost.
 - **Set `NEXT_PUBLIC_SITE_URL`** (e.g. `https://www.yourdomain.com`) in production. On Vercel it
   falls back to the project's production domain automatically.
 
-## Enrollment & slot booking (`/enroll`)
+## Book Slot (`/book-slot`)
 
-Share `https://<your-domain>/enroll` with prospects after a pitch. Flow: 4 short steps → pick a day/time →
-**Pay ₹500** on Dodo Payments' hosted checkout → `/enroll/confirmed`.
+Every page has a **Book Slot** button. Flow: 3 short steps → pay the slot amount on **Cashfree** (used when its keys
+are set) or Dodo Payments' hosted checkout →
+`/book-slot/confirmed`. This is the booking amount collected after the first pitch; when the "paid" alert arrives, follow up with the customer on WhatsApp.
+
+### Cashfree (preferred for India — works for unregistered individuals/proprietors)
+
+Cashfree dashboard → Payment Gateway → Developers → API Keys. Also whitelist your domain there.
+
+| Variable | Purpose |
+| --- | --- |
+| `CASHFREE_APP_ID` | App ID (`x-client-id`) |
+| `CASHFREE_SECRET_KEY` | Secret key. Also used to verify webhooks |
+| `CASHFREE_ENVIRONMENT` | `sandbox` while testing with test keys, `production` (default) with live keys |
+| `NEXT_PUBLIC_BOOKING_FEE_INR` | Amount charged and shown (default 45). Cashfree's minimum is ₹1 |
+
+Each order sets its webhook to `/api/cashfree/webhook` automatically (Payment Success → "paid & booked" alert).
+When both Cashfree and Dodo keys are set, Cashfree is used.
+
+### Dodo Payments (alternative)
 
 Set these in the deployment environment (Dodo dashboard → Developer):
 
@@ -106,13 +123,11 @@ Set these in the deployment environment (Dodo dashboard → Developer):
 | --- | --- |
 | `DODO_PAYMENTS_API_KEY` | Secret API key |
 | `DODO_PAYMENTS_ENVIRONMENT` | `test_mode` while testing, `live_mode` (default) in production |
-| `DODO_SLOT_PRODUCT_ID` | ID of a one-time product priced **₹500 (INR)** that you create in the Dodo dashboard |
+| `DODO_SLOT_PRODUCT_ID` | ID of a one-time product priced in **INR** at the same amount as `NEXT_PUBLIC_BOOKING_FEE_INR` (₹45 while testing, ₹500 for launch) that you create in the Dodo dashboard |
+| `NEXT_PUBLIC_BOOKING_FEE_INR` | Optional. Amount shown on the site (default 45, the test amount — set 500 for launch). Must equal the Dodo product price. Dodo's minimum one-time INR charge is about $0.50 (~₹45) |
 | `DODO_PAYMENTS_WEBHOOK_KEY` | Signing secret (`whsec_…`) of a webhook pointed at `/api/dodo/webhook`, subscribed to `payment.succeeded` |
 | `NEXT_PUBLIC_SITE_URL` | Production URL, used as the checkout return URL |
 | `RESEND_API_KEY` / `CONTACT_WEBHOOK_URL` | Same team-notification channel as the contact form: you get a lead alert when someone starts checkout and a "paid & booked" alert from the webhook |
-
-Slots are generated from `src/data/enroll.ts` (IST). There is no database, so two prospects *can* pick the same slot;
-the paid-booking alert tells you who booked what, and you resolve clashes on WhatsApp.
 
 ## Asset scripts
 

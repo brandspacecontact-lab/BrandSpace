@@ -87,7 +87,7 @@ export const blogPosts: BlogPost[] = [
       { name: "Aman Upadhyay", href: "https://unsplash.com/photos/people-walking-on-street-during-night-time-NAjYWkVPwnc" },
       "50% 60%",
     ),
-    keywords: ["local SEO", "small business SEO", "search rankings", "Prayagraj"],
+    keywords: ["local SEO", "small business SEO", "search rankings", "near me searches"],
   },
   {
     slug: "meta-ads-for-local-businesses",
